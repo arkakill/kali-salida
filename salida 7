@@ -1,0 +1,905 @@
+
+==================================================================================================
+DAWN ROUND20Z - PROGRAM_ID BYTE-LEVEL PROVENANCE
+READ ONLY - NO TRANSACTIONS
+====================================================================================================
+TARGET: 0x2004924e | PC: 537170510
+CALLERS: 38
+FIELD: [instruction +0x30, instruction +0x50)
+TRACKING: stack writes, partial stores, source register expressions
+NOTE: linear static analysis; not CFG-complete
+
+----------------------------------------------------------------------------------------------------
+CALLER 1/38 | PC 536912550
+OBJECT r2: r10 - 0xff8
+PROGRAM_ID MEMORY RANGE: r10 - 0xfc8 to r10 - 0xfa8
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536912245 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536912244 | r1 = *(u64 *)(r10 - 0xea8)
+  PC 536912247 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfb8) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 536912246 | r1 = *(u64 *)(r10 - 0xeb0)
+  PC 536912249 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536912248 | r1 = *(u64 *)(r10 - 0xeb8)
+  PC 536912255 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r1
+      SOURCE VALUE: LOAD64[STACK -e78]
+      SOURCE REGISTER DEF: 536912254 | r1 = *(u64 *)(r10 - 0xe78)
+  PC 536912531 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r2
+      SOURCE VALUE: LOAD64[STACK -dc0]
+      SOURCE REGISTER DEF: 536912530 | r2 = *(u64 *)(r10 - 0xdc0)
+  PC 536912533 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r2
+      SOURCE VALUE: LOAD64[STACK -db8]
+      SOURCE REGISTER DEF: 536912532 | r2 = *(u64 *)(r10 - 0xdb8)
+  PC 536912535 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfb8) = r2
+      SOURCE VALUE: LOAD64[STACK -db0]
+      SOURCE REGISTER DEF: 536912534 | r2 = *(u64 *)(r10 - 0xdb0)
+  PC 536912537 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r2
+      SOURCE VALUE: LOAD64[STACK -da8]
+      SOURCE REGISTER DEF: 536912536 | r2 = *(u64 *)(r10 - 0xda8)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536912531 (r2)
+  +0x08..+0x0f: last writer PC 536912533 (r2)
+  +0x10..+0x17: last writer PC 536912535 (r2)
+  +0x18..+0x1f: last writer PC 536912537 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536912550:    85 10 00 00 a7 ef 03 00 call 0x3efa7
+
+----------------------------------------------------------------------------------------------------
+CALLER 2/38 | PC 536930711
+OBJECT r2: r10 - 0xff8
+PROGRAM_ID MEMORY RANGE: r10 - 0xfc8 to r10 - 0xfa8
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536930457 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r1
+      SOURCE VALUE: LOAD64[STACK -d08]
+      SOURCE REGISTER DEF: 536930456 | r1 = *(u64 *)(r10 - 0xd08)
+  PC 536930459 | offset +0x12 | 1 byte(s) | *(u8 *)(r10 - 0xfb6) = w1
+      SOURCE VALUE: LOAD64[STACK -d10]
+      SOURCE REGISTER DEF: 536930458 | r1 = *(u64 *)(r10 - 0xd10)
+  PC 536930461 | offset +0x11 | 1 byte(s) | *(u8 *)(r10 - 0xfb7) = w1
+      SOURCE VALUE: LOAD64[STACK -d18]
+      SOURCE REGISTER DEF: 536930460 | r1 = *(u64 *)(r10 - 0xd18)
+  PC 536930463 | offset +0x10 | 1 byte(s) | *(u8 *)(r10 - 0xfb8) = w1
+      SOURCE VALUE: LOAD64[STACK -d20]
+      SOURCE REGISTER DEF: 536930462 | r1 = *(u64 *)(r10 - 0xd20)
+  PC 536930465 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r1
+      SOURCE VALUE: LOAD64[STACK -d28]
+      SOURCE REGISTER DEF: 536930464 | r1 = *(u64 *)(r10 - 0xd28)
+  PC 536930467 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r1
+      SOURCE VALUE: LOAD64[STACK -d30]
+      SOURCE REGISTER DEF: 536930466 | r1 = *(u64 *)(r10 - 0xd30)
+
+BYTE COVERAGE IN WINDOW: 27/32
+  +0x00..+0x07: last writer PC 536930467 (r1)
+  +0x08..+0x0f: last writer PC 536930465 (r1)
+  +0x10..+0x10: last writer PC 536930463 (w1)
+  +0x11..+0x11: last writer PC 536930461 (w1)
+  +0x12..+0x12: last writer PC 536930459 (w1)
+  +0x13..+0x17: NO DIRECT STORE
+  +0x18..+0x1f: last writer PC 536930457 (r1)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536930688: call 0x3c640
+
+FINAL CALLSITE:
+  536930711:    85 10 00 00 b6 a8 03 00 call 0x3a8b6
+
+----------------------------------------------------------------------------------------------------
+CALLER 3/38 | PC 536931432
+OBJECT r2: r10 - 0xe90
+PROGRAM_ID MEMORY RANGE: r10 - 0xe60 to r10 - 0xe40
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536931409: call 0x3c36f
+
+FINAL CALLSITE:
+  536931432:    85 10 00 00 e5 a5 03 00 call 0x3a5e5
+
+----------------------------------------------------------------------------------------------------
+CALLER 4/38 | PC 536932135
+LAST EXIT RESET: 536932044
+OBJECT r2: r10 - 0xf20
+PROGRAM_ID MEMORY RANGE: r10 - 0xef0 to r10 - 0xed0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536932112: call 0x3c0b0
+
+FINAL CALLSITE:
+  536932135:    85 10 00 00 26 a3 03 00 call 0x3a326
+
+----------------------------------------------------------------------------------------------------
+CALLER 5/38 | PC 536932928
+LAST EXIT RESET: 536932776
+OBJECT r2: r10 - 0xf80
+PROGRAM_ID MEMORY RANGE: r10 - 0xf50 to r10 - 0xf30
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536932905: call 0x3bd97
+
+FINAL CALLSITE:
+  536932928:    85 10 00 00 0d a0 03 00 call 0x3a00d
+
+----------------------------------------------------------------------------------------------------
+CALLER 6/38 | PC 536934808
+LAST EXIT RESET: 536934516
+OBJECT r2: r10 - 0xd00
+PROGRAM_ID MEMORY RANGE: r10 - 0xcd0 to r10 - 0xcb0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536934785: call 0x3b63f
+
+FINAL CALLSITE:
+  536934808:    85 10 00 00 b5 98 03 00 call 0x398b5
+
+----------------------------------------------------------------------------------------------------
+CALLER 7/38 | PC 536935121
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536934981 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r4
+      SOURCE VALUE: LOAD64[LOAD64[r8 +18] +18]
+      SOURCE REGISTER DEF: 536934980 | r4 = *(u64 *)(r4 + 0x18)
+  PC 536934982 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r7
+      SOURCE VALUE: LOAD64[LOAD64[r8 +18] +10]
+      SOURCE REGISTER DEF: 536934979 | r7 = *(u64 *)(r4 + 0x10)
+  PC 536934983 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r0
+      SOURCE VALUE: LOAD64[LOAD64[r8 +18] +8]
+      SOURCE REGISTER DEF: 536934978 | r0 = *(u64 *)(r4 + 0x8)
+  PC 536934984 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r5
+      SOURCE VALUE: LOAD64[LOAD64[r8 +18] +0]
+      SOURCE REGISTER DEF: 536934977 | r5 = *(u64 *)(r4 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536934984 (r5)
+  +0x08..+0x0f: last writer PC 536934983 (r0)
+  +0x10..+0x17: last writer PC 536934982 (r7)
+  +0x18..+0x1f: last writer PC 536934981 (r4)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536935121:    85 10 00 00 7c 97 03 00 call 0x3977c
+
+----------------------------------------------------------------------------------------------------
+CALLER 8/38 | PC 536935627
+LAST EXIT RESET: 536935299
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536935483 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r7 +18] +18]
+      SOURCE REGISTER DEF: 536935482 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536935485 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r7 +18] +10]
+      SOURCE REGISTER DEF: 536935484 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536935487 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r7 +18] +8]
+      SOURCE REGISTER DEF: 536935486 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536935489 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r1
+      SOURCE VALUE: LOAD64[LOAD64[r7 +18] +0]
+      SOURCE REGISTER DEF: 536935488 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536935489 (r1)
+  +0x08..+0x0f: last writer PC 536935487 (r2)
+  +0x10..+0x17: last writer PC 536935485 (r2)
+  +0x18..+0x1f: last writer PC 536935483 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536935627:    85 10 00 00 82 95 03 00 call 0x39582
+
+----------------------------------------------------------------------------------------------------
+CALLER 9/38 | PC 536936119
+LAST EXIT RESET: 536935880
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536935977 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f48] +18] +18]
+      SOURCE REGISTER DEF: 536935976 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536935979 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f48] +18] +10]
+      SOURCE REGISTER DEF: 536935978 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536935981 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f48] +18] +8]
+      SOURCE REGISTER DEF: 536935980 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536935983 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f48] +18] +0]
+      SOURCE REGISTER DEF: 536935982 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536935983 (r1)
+  +0x08..+0x0f: last writer PC 536935981 (r2)
+  +0x10..+0x17: last writer PC 536935979 (r2)
+  +0x18..+0x1f: last writer PC 536935977 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536936119:    85 10 00 00 96 93 03 00 call 0x39396
+
+----------------------------------------------------------------------------------------------------
+CALLER 10/38 | PC 536936580
+LAST EXIT RESET: 536936317
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536936430 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r1 +18] +18]
+      SOURCE REGISTER DEF: 536936429 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536936432 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r1 +18] +10]
+      SOURCE REGISTER DEF: 536936431 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536936434 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r2
+      SOURCE VALUE: LOAD64[LOAD64[r1 +18] +8]
+      SOURCE REGISTER DEF: 536936433 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536936436 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r1
+      SOURCE VALUE: LOAD64[LOAD64[r1 +18] +0]
+      SOURCE REGISTER DEF: 536936435 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536936436 (r1)
+  +0x08..+0x0f: last writer PC 536936434 (r2)
+  +0x10..+0x17: last writer PC 536936432 (r2)
+  +0x18..+0x1f: last writer PC 536936430 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536936580:    85 10 00 00 c9 91 03 00 call 0x391c9
+
+----------------------------------------------------------------------------------------------------
+CALLER 11/38 | PC 536936927
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536936787 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r4
+      SOURCE VALUE: LOAD64[LOAD64[r6 +18] +18]
+      SOURCE REGISTER DEF: 536936786 | r4 = *(u64 *)(r4 + 0x18)
+  PC 536936788 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r6
+      SOURCE VALUE: LOAD64[LOAD64[r6 +18] +10]
+      SOURCE REGISTER DEF: 536936785 | r6 = *(u64 *)(r4 + 0x10)
+  PC 536936790 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r0
+      SOURCE VALUE: LOAD64[LOAD64[r6 +18] +8]
+      SOURCE REGISTER DEF: 536936784 | r0 = *(u64 *)(r4 + 0x8)
+  PC 536936791 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r5
+      SOURCE VALUE: LOAD64[LOAD64[r6 +18] +0]
+      SOURCE REGISTER DEF: 536936783 | r5 = *(u64 *)(r4 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536936791 (r5)
+  +0x08..+0x0f: last writer PC 536936790 (r0)
+  +0x10..+0x17: last writer PC 536936788 (r6)
+  +0x18..+0x1f: last writer PC 536936787 (r4)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536936927:    85 10 00 00 6e 90 03 00 call 0x3906e
+
+----------------------------------------------------------------------------------------------------
+CALLER 12/38 | PC 536937510
+LAST EXIT RESET: 536937248
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536937360 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf70) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f58] +18] +18]
+      SOURCE REGISTER DEF: 536937359 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536937362 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf78) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f58] +18] +10]
+      SOURCE REGISTER DEF: 536937361 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536937364 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf80) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f58] +18] +8]
+      SOURCE REGISTER DEF: 536937363 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536937366 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf88) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[STACK -f58] +18] +0]
+      SOURCE REGISTER DEF: 536937365 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536937366 (r1)
+  +0x08..+0x0f: last writer PC 536937364 (r2)
+  +0x10..+0x17: last writer PC 536937362 (r2)
+  +0x18..+0x1f: last writer PC 536937360 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536937510:    85 10 00 00 27 8e 03 00 call 0x38e27
+
+----------------------------------------------------------------------------------------------------
+CALLER 13/38 | PC 536938751
+LAST EXIT RESET: 536938565
+OBJECT r2: r10 - 0xf28
+PROGRAM_ID MEMORY RANGE: r10 - 0xef8 to r10 - 0xed8
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536938729: call 0x3703b
+  PC 536938739: call 0x22f
+
+FINAL CALLSITE:
+  536938751:    85 10 00 00 4e 89 03 00 call 0x3894e
+
+----------------------------------------------------------------------------------------------------
+CALLER 14/38 | PC 536950506
+LAST EXIT RESET: 536950147
+OBJECT r2: r10 - 0xf38
+PROGRAM_ID MEMORY RANGE: r10 - 0xf08 to r10 - 0xee8
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536950483: call 0x378ed
+
+FINAL CALLSITE:
+  536950506:    85 10 00 00 63 5b 03 00 call 0x35b63
+
+----------------------------------------------------------------------------------------------------
+CALLER 15/38 | PC 536950834
+LAST EXIT RESET: 536950639
+OBJECT r2: r10 - 0xf38
+PROGRAM_ID MEMORY RANGE: r10 - 0xf08 to r10 - 0xee8
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536950811: call 0x377a5
+
+FINAL CALLSITE:
+  536950834:    85 10 00 00 1b 5a 03 00 call 0x35a1b
+
+----------------------------------------------------------------------------------------------------
+CALLER 16/38 | PC 536963276
+OBJECT r2: r10 - 0xea8
+PROGRAM_ID MEMORY RANGE: r10 - 0xe78 to r10 - 0xe58
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536963253: call 0x3470b
+
+FINAL CALLSITE:
+  536963276:    85 10 00 00 81 29 03 00 call 0x32981
+
+----------------------------------------------------------------------------------------------------
+CALLER 17/38 | PC 536967241
+OBJECT r2: r10 - 0xf00
+PROGRAM_ID MEMORY RANGE: r10 - 0xed0 to r10 - 0xeb0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536967241:    85 10 00 00 04 1a 03 00 call 0x31a04
+
+----------------------------------------------------------------------------------------------------
+CALLER 18/38 | PC 536985053
+OBJECT r2: r10 - 0xf78
+PROGRAM_ID MEMORY RANGE: r10 - 0xf48 to r10 - 0xf28
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536984698 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf30) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984697 | r1 = *(u64 *)(r10 - 0xfe8)
+  PC 536984700 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf38) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 536984699 | r1 = *(u64 *)(r10 - 0xff0)
+  PC 536984702 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984701 | r1 = *(u64 *)(r10 - 0xff8)
+  PC 536984708 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r1
+      SOURCE VALUE: LOAD64[STACK -f80]
+      SOURCE REGISTER DEF: 536984707 | r1 = *(u64 *)(r10 - 0xf80)
+  PC 536984777 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +428] +0] +18]
+      SOURCE REGISTER DEF: 536984776 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536984779 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +428] +0] +10]
+      SOURCE REGISTER DEF: 536984778 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536984891 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf30) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984890 | r1 = *(u64 *)(r10 - 0xfe8)
+  PC 536984893 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf38) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 536984892 | r1 = *(u64 *)(r10 - 0xff0)
+  PC 536984895 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984894 | r1 = *(u64 *)(r10 - 0xff8)
+  PC 536984901 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r1
+      SOURCE VALUE: LOAD64[STACK -f80]
+      SOURCE REGISTER DEF: 536984900 | r1 = *(u64 *)(r10 - 0xf80)
+  PC 536984931 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf30) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984930 | r1 = *(u64 *)(r10 - 0xfe8)
+  PC 536984933 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf38) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 536984932 | r1 = *(u64 *)(r10 - 0xff0)
+  PC 536984935 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536984934 | r1 = *(u64 *)(r10 - 0xff8)
+  PC 536984941 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r1
+      SOURCE VALUE: LOAD64[STACK -f80]
+      SOURCE REGISTER DEF: 536984940 | r1 = *(u64 *)(r10 - 0xf80)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536984941 (r1)
+  +0x08..+0x0f: last writer PC 536984935 (r1)
+  +0x10..+0x17: last writer PC 536984933 (r1)
+  +0x18..+0x1f: last writer PC 536984931 (r1)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536985053:    85 10 00 00 70 d4 02 00 call 0x2d470
+
+----------------------------------------------------------------------------------------------------
+CALLER 19/38 | PC 536985515
+LAST EXIT RESET: 536985246
+OBJECT r2: r10 - 0xf78
+PROGRAM_ID MEMORY RANGE: r10 - 0xf48 to r10 - 0xf28
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536985313 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +348] +0] +18]
+      SOURCE REGISTER DEF: 536985312 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536985315 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +348] +0] +10]
+      SOURCE REGISTER DEF: 536985314 | r2 = *(u64 *)(r1 + 0x10)
+
+BYTE COVERAGE IN WINDOW: 16/32
+  +0x00..+0x07: last writer PC 536985315 (r2)
+  +0x08..+0x0f: last writer PC 536985313 (r2)
+  +0x10..+0x1f: NO DIRECT STORE
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536985515:    85 10 00 00 a2 d2 02 00 call 0x2d2a2
+
+----------------------------------------------------------------------------------------------------
+CALLER 20/38 | PC 536988508
+OBJECT r2: r10 - 0xff8
+PROGRAM_ID MEMORY RANGE: r10 - 0xfc8 to r10 - 0xfa8
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536988303 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +478] +20] +0]
+      SOURCE REGISTER DEF: 536988302 | r1 = *(u64 *)(r10 - 0xd60)
+  PC 536988305 | offset +0x12 | 1 byte(s) | *(u8 *)(r10 - 0xfb6) = w1
+      SOURCE VALUE: UNKNOWN
+      SOURCE REGISTER DEF: 536988304 | r1 = *(u64 *)(r10 - 0xdb0)
+  PC 536988307 | offset +0x11 | 1 byte(s) | *(u8 *)(r10 - 0xfb7) = w1
+      SOURCE VALUE: UNKNOWN
+      SOURCE REGISTER DEF: 536988306 | r1 = *(u64 *)(r10 - 0xdb8)
+  PC 536988309 | offset +0x10 | 1 byte(s) | *(u8 *)(r10 - 0xfb8) = w1
+      SOURCE VALUE: UNKNOWN
+      SOURCE REGISTER DEF: 536988308 | r1 = *(u64 *)(r10 - 0xdc0)
+  PC 536988311 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r1
+      SOURCE VALUE: LOAD64[r5 +20]
+      SOURCE REGISTER DEF: 536988310 | r1 = *(u64 *)(r10 - 0xdc8)
+  PC 536988313 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r1
+      SOURCE VALUE: LOAD64[r5 +18]
+      SOURCE REGISTER DEF: 536988312 | r1 = *(u64 *)(r10 - 0xd58)
+  PC 536988401 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +398] +0] +18]
+      SOURCE REGISTER DEF: 536988400 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536988403 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +398] +0] +10]
+      SOURCE REGISTER DEF: 536988402 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536988415 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +470] +0] +8]
+      SOURCE REGISTER DEF: 536988414 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536988417 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfb8) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +470] +0] +0]
+      SOURCE REGISTER DEF: 536988416 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536988403 (r2)
+  +0x08..+0x0f: last writer PC 536988401 (r2)
+  +0x10..+0x17: last writer PC 536988417 (r1)
+  +0x18..+0x1f: last writer PC 536988415 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536988485: call 0x2e47b
+
+FINAL CALLSITE:
+  536988508:    85 10 00 00 f1 c6 02 00 call 0x2c6f1
+
+----------------------------------------------------------------------------------------------------
+CALLER 21/38 | PC 536989808
+LAST EXIT RESET: 536989535
+OBJECT r2: r10 - 0xfd8
+PROGRAM_ID MEMORY RANGE: r10 - 0xfa8 to r10 - 0xf88
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536989591 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfa0) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r5 +398] +0] +18]
+      SOURCE REGISTER DEF: 536989590 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536989593 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfa8) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r5 +398] +0] +10]
+      SOURCE REGISTER DEF: 536989592 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536989605 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf90) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r5 +470] +0] +8]
+      SOURCE REGISTER DEF: 536989604 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536989607 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf98) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r5 +470] +0] +0]
+      SOURCE REGISTER DEF: 536989606 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536989593 (r2)
+  +0x08..+0x0f: last writer PC 536989591 (r2)
+  +0x10..+0x17: last writer PC 536989607 (r1)
+  +0x18..+0x1f: last writer PC 536989605 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536989808:    85 10 00 00 dd c1 02 00 call 0x2c1dd
+
+----------------------------------------------------------------------------------------------------
+CALLER 22/38 | PC 536990452
+LAST EXIT RESET: 536990179
+OBJECT r2: r10 - 0xf78
+PROGRAM_ID MEMORY RANGE: r10 - 0xf48 to r10 - 0xf28
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536990229 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r8 +398] +0] +18]
+      SOURCE REGISTER DEF: 536990228 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536990231 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r8 +398] +0] +10]
+      SOURCE REGISTER DEF: 536990230 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536990244 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf30) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r8 +400] +0] +8]
+      SOURCE REGISTER DEF: 536990243 | r2 = *(u64 *)(r1 + 0x8)
+  PC 536990246 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xf38) = r1
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r8 +400] +0] +0]
+      SOURCE REGISTER DEF: 536990245 | r1 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536990231 (r2)
+  +0x08..+0x0f: last writer PC 536990229 (r2)
+  +0x10..+0x17: last writer PC 536990246 (r1)
+  +0x18..+0x1f: last writer PC 536990244 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536990452:    85 10 00 00 59 bf 02 00 call 0x2bf59
+
+----------------------------------------------------------------------------------------------------
+CALLER 23/38 | PC 536991085
+LAST EXIT RESET: 536990753
+OBJECT r2: r10 - 0xff8
+PROGRAM_ID MEMORY RANGE: r10 - 0xfc8 to r10 - 0xfa8
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536990805 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536990804 | r1 = *(u64 *)(r10 - 0xe58)
+  PC 536990807 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfb8) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 536990806 | r1 = *(u64 *)(r10 - 0xe60)
+  PC 536990809 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 536990808 | r1 = *(u64 *)(r10 - 0xe68)
+  PC 536990815 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r1
+      SOURCE VALUE: LOAD64[STACK -e28]
+      SOURCE REGISTER DEF: 536990814 | r1 = *(u64 *)(r10 - 0xe28)
+  PC 536990983 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfc0) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +398] +0] +18]
+      SOURCE REGISTER DEF: 536990982 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536990985 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfc8) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +398] +0] +10]
+      SOURCE REGISTER DEF: 536990984 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536991002 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r3
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +400] +0] +8]
+      SOURCE REGISTER DEF: 536990993 | r3 = *(u64 *)(r1 + 0x8)
+  PC 536991003 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfb8) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +400] +0] +0]
+      SOURCE REGISTER DEF: 536990992 | r2 = *(u64 *)(r1 + 0x0)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536990985 (r2)
+  +0x08..+0x0f: last writer PC 536990983 (r2)
+  +0x10..+0x17: last writer PC 536991003 (r2)
+  +0x18..+0x1f: last writer PC 536991002 (r3)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536991062: call 0x2da6a
+
+FINAL CALLSITE:
+  536991085:    85 10 00 00 e0 bc 02 00 call 0x2bce0
+
+----------------------------------------------------------------------------------------------------
+CALLER 24/38 | PC 536991667
+LAST EXIT RESET: 536991518
+OBJECT r2: r10 - 0xfe0
+PROGRAM_ID MEMORY RANGE: r10 - 0xfb0 to r10 - 0xf90
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536991559 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xfa8) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +398] +0] +18]
+      SOURCE REGISTER DEF: 536991558 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536991561 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xfb0) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r6 +398] +0] +10]
+      SOURCE REGISTER DEF: 536991560 | r2 = *(u64 *)(r1 + 0x10)
+  PC 536991574 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xf98) = r2
+      SOURCE VALUE: LOAD64[r6 +328]
+      SOURCE REGISTER DEF: 536991573 | r2 = *(u64 *)(r6 + 0x328)
+  PC 536991579 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xfa0) = r1
+      SOURCE VALUE: LOAD64[r6 +320]
+      SOURCE REGISTER DEF: 536991566 | r1 = *(u64 *)(r6 + 0x320)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 536991561 (r2)
+  +0x08..+0x0f: last writer PC 536991559 (r2)
+  +0x10..+0x17: last writer PC 536991579 (r1)
+  +0x18..+0x1f: last writer PC 536991574 (r2)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 536991644: call 0x2d824
+
+FINAL CALLSITE:
+  536991667:    85 10 00 00 9a ba 02 00 call 0x2ba9a
+
+----------------------------------------------------------------------------------------------------
+CALLER 25/38 | PC 536992043
+LAST EXIT RESET: 536991760
+OBJECT r2: r10 - 0xf78
+PROGRAM_ID MEMORY RANGE: r10 - 0xf48 to r10 - 0xf28
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 536991835 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xf40) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +398] +0] +18]
+      SOURCE REGISTER DEF: 536991834 | r2 = *(u64 *)(r1 + 0x18)
+  PC 536991837 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xf48) = r2
+      SOURCE VALUE: LOAD64[LOAD64[LOAD64[r9 +398] +0] +10]
+      SOURCE REGISTER DEF: 536991836 | r2 = *(u64 *)(r1 + 0x10)
+
+BYTE COVERAGE IN WINDOW: 16/32
+  +0x00..+0x07: last writer PC 536991837 (r2)
+  +0x08..+0x0f: last writer PC 536991835 (r2)
+  +0x10..+0x1f: NO DIRECT STORE
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  536992043:    85 10 00 00 22 b9 02 00 call 0x2b922
+
+----------------------------------------------------------------------------------------------------
+CALLER 26/38 | PC 537052740
+LAST EXIT RESET: 537052585
+OBJECT r2: r10 - 0xfa8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf78 to r10 - 0xf58
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537052717: call -0x5cb5
+  PC 537052720: call -0x5c05
+  PC 537052727: call 0x1cbc2
+
+FINAL CALLSITE:
+  537052740:    85 10 00 00 09 cc 01 00 call 0x1cc09
+
+----------------------------------------------------------------------------------------------------
+CALLER 27/38 | PC 537052765
+LAST EXIT RESET: 537052585
+OBJECT r2: r10 - 0xf10
+PROGRAM_ID MEMORY RANGE: r10 - 0xee0 to r10 - 0xec0
+
+PROGRAM_ID OVERLAPPING WRITES:
+  PC 537052609 | offset +0x18 | 8 byte(s) | *(u64 *)(r10 - 0xec8) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 537052608 | r1 = *(u64 *)(r10 - 0xf40)
+  PC 537052611 | offset +0x10 | 8 byte(s) | *(u64 *)(r10 - 0xed0) = r1
+      SOURCE VALUE: 1
+      SOURCE REGISTER DEF: 537052610 | r1 = *(u64 *)(r10 - 0xf48)
+  PC 537052613 | offset +0x08 | 8 byte(s) | *(u64 *)(r10 - 0xed8) = r1
+      SOURCE VALUE: 0
+      SOURCE REGISTER DEF: 537052612 | r1 = *(u64 *)(r10 - 0xf50)
+  PC 537052619 | offset +0x00 | 8 byte(s) | *(u64 *)(r10 - 0xee0) = r1
+      SOURCE VALUE: LOAD64[STACK -fe8]
+      SOURCE REGISTER DEF: 537052618 | r1 = *(u64 *)(r10 - 0xfe8)
+
+BYTE COVERAGE IN WINDOW: 32/32
+  +0x00..+0x07: last writer PC 537052619 (r1)
+  +0x08..+0x0f: last writer PC 537052613 (r1)
+  +0x10..+0x17: last writer PC 537052611 (r1)
+  +0x18..+0x1f: last writer PC 537052609 (r1)
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537052740: call 0x1cc09
+  PC 537052752: call 0x1cb7e
+
+FINAL CALLSITE:
+  537052765:    85 10 00 00 f0 cb 01 00 call 0x1cbf0
+
+----------------------------------------------------------------------------------------------------
+CALLER 28/38 | PC 537153126
+OBJECT r2: r10 - 0xfe0
+PROGRAM_ID MEMORY RANGE: r10 - 0xfb0 to r10 - 0xf90
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  None
+
+FINAL CALLSITE:
+  537153126:    85 10 00 00 e7 43 00 00 call 0x43e7
+
+----------------------------------------------------------------------------------------------------
+CALLER 29/38 | PC 537159125
+LAST EXIT RESET: 537158950
+OBJECT r2: r10 - 0xf10
+PROGRAM_ID MEMORY RANGE: r10 - 0xee0 to r10 - 0xec0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537159100: call 0x4a04
+  PC 537159105: call 0x49ff
+  PC 537159110: call 0x49fa
+  PC 537159115: call 0x49f5
+
+FINAL CALLSITE:
+  537159125:    85 10 00 00 78 2c 00 00 call 0x2c78
+
+----------------------------------------------------------------------------------------------------
+CALLER 30/38 | PC 537159612
+LAST EXIT RESET: 537159466
+OBJECT r2: r10 - 0xf40
+PROGRAM_ID MEMORY RANGE: r10 - 0xf10 to r10 - 0xef0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537159592: call 0x4818
+  PC 537159597: call 0x4813
+  PC 537159602: call 0x480e
+
+FINAL CALLSITE:
+  537159612:    85 10 00 00 91 2a 00 00 call 0x2a91
+
+----------------------------------------------------------------------------------------------------
+CALLER 31/38 | PC 537159840
+LAST EXIT RESET: 537159694
+OBJECT r2: r10 - 0xf40
+PROGRAM_ID MEMORY RANGE: r10 - 0xf10 to r10 - 0xef0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537159820: call 0x4734
+  PC 537159825: call 0x472f
+  PC 537159830: call 0x472a
+
+FINAL CALLSITE:
+  537159840:    85 10 00 00 ad 29 00 00 call 0x29ad
+
+----------------------------------------------------------------------------------------------------
+CALLER 32/38 | PC 537160068
+LAST EXIT RESET: 537159922
+OBJECT r2: r10 - 0xf40
+PROGRAM_ID MEMORY RANGE: r10 - 0xf10 to r10 - 0xef0
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537160048: call 0x4650
+  PC 537160053: call 0x464b
+  PC 537160058: call 0x4646
+
+FINAL CALLSITE:
+  537160068:    85 10 00 00 c9 28 00 00 call 0x28c9
+
+----------------------------------------------------------------------------------------------------
+CALLER 33/38 | PC 537160205
+LAST EXIT RESET: 537160150
+OBJECT r2: r10 - 0xec8
+PROGRAM_ID MEMORY RANGE: r10 - 0xe98 to r10 - 0xe78
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537160184: call 0x45c8
+  PC 537160190: call 0x45c2
+  PC 537160196: call 0x45bc
+
+FINAL CALLSITE:
+  537160205:    85 10 00 00 40 28 00 00 call 0x2840
+
+----------------------------------------------------------------------------------------------------
+CALLER 34/38 | PC 537167631
+LAST EXIT RESET: 537167498
+OBJECT r2: r10 - 0xf88
+PROGRAM_ID MEMORY RANGE: r10 - 0xf58 to r10 - 0xf38
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537167608: call 0xa9d
+  PC 537167615: call 0x28c1
+  PC 537167621: call 0x28bb
+
+FINAL CALLSITE:
+  537167631:    85 10 00 00 3e 0b 00 00 call 0xb3e
+
+----------------------------------------------------------------------------------------------------
+CALLER 35/38 | PC 537167771
+LAST EXIT RESET: 537167745
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537167748: call 0x166e
+  PC 537167755: call 0xa43
+  PC 537167762: call 0x282e
+
+FINAL CALLSITE:
+  537167771:    85 10 00 00 b2 0a 00 00 call 0xab2
+
+----------------------------------------------------------------------------------------------------
+CALLER 36/38 | PC 537167899
+LAST EXIT RESET: 537167854
+OBJECT r2: r10 - 0xfb8
+PROGRAM_ID MEMORY RANGE: r10 - 0xf88 to r10 - 0xf68
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537167876: call 0x15ee
+  PC 537167883: call 0x9ee
+  PC 537167890: call 0x27ae
+
+FINAL CALLSITE:
+  537167899:    85 10 00 00 32 0a 00 00 call 0xa32
+
+----------------------------------------------------------------------------------------------------
+CALLER 37/38 | PC 537168035
+LAST EXIT RESET: 537167982
+OBJECT r2: r10 - 0xf88
+PROGRAM_ID MEMORY RANGE: r10 - 0xf58 to r10 - 0xf38
+NO DIRECT BYTE-OVERLAPPING STACK STORES FOUND
+
+PRECEDING HELPER CALLS (last 25 instructions):
+  PC 537168012: call 0x991
+  PC 537168019: call 0x272d
+  PC 537168025: call 0x2727
+
+FINAL CALLSITE:
+  537168035:    85 10 00 00 aa 09 00 00 call 0x9aa
+
+----------------------------------------------------------------------------------------------------
+CALLER 38/38 | PC 537170615
+LAST EXIT RESET: 537170612
+OBJECT r2: NOT RESOLVED AS STACK POINTER
+CALL: 537170615:        85 10 00 00 96 ff ff ff call -0x6a
+
+====================================================================================================
+ROUND20Z_COMPLETE
+====================================================================================================
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
