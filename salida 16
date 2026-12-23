@@ -1,0 +1,2904 @@
+20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ test ! -e round20zr_signed_call_and_allocator.py || {
+>   echo "El script ya existe; no lo sobrescribo."
+>   exit 1
+> }
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cat > round20zr_signed_call_and_allocator.py <<'PY'
+> from pathlib import Path
+> import hashlib
+> import re
+> import sys
+>
+> SRC = Path("round20e_bpf_analysis/disassembly.txt")
+> EXPECTED = "3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055"
+>
+> if not SRC.is_file():
+>     sys.exit(f"[ERROR] No existe {SRC}")
+>
+> raw = SRC.read_bytes()
+> sha = hashlib.sha256(raw).hexdigest()
+>
+> if sha != EXPECTED:
+>     sys.exit(f"[STOP] SHA256 inesperado: {sha}")
+>
+> lines = raw.decode("utf-8", errors="replace").splitlines()
+> parsed = []
+>
+> for line in lines:
+>     m = re.match(r"^\s*(\d+):", line)
+>     if m:
+>         parsed.append((int(m.group(1)), line))
+>
+> def show(title, low, high):
+>     print("\n" + "=" * 100)
+>     print(title)
+>     print(f"PC RANGE: {low} - {high}")
+>     print("=" * 100)
+>
+>     count = 0
+>     for pc, line in parsed:
+>         if low <= pc <= high:
+>             print(line)
+>             count += 1
+>
+>     print("MATCHES:", count)
+>
+> def target_from_call(pc, line):
+>     m = re.search(r"\bcall\s+(-?0x[0-9a-fA-F]+)", line)
+>     if not m:
+>         return None
+>
+>     # int() ya interpreta correctamente el signo negativo.
+>     # NO invertir el signo una segunda vez.
+>     imm = int(m.group(1), 16)
+>     return pc + 1 + imm
+>
+> targets = {
+>     537028205: "EMPTY EXIT STUB",
+>     537029295: "CALLER26 STRUCTURE HELPER",
+>     536904061: "24-BYTE ALLOCATOR",
+>     537170278: "CREATEACCOUNT HELPER ENTRY",
+> }
+>
+> print("=" * 100)
+> print("DAWN ROUND20ZR - SIGNED CALL TARGET CORRECTION")
+> print("=" * 100)
+> print("SOURCE:", SRC)
+> print("SOURCE SHA256:", sha)
+> print("INSTRUCTIONS:", len(parsed))
+>
+> print("\n" + "=" * 100)
+> print("CORRECTED CROSS-REFERENCES")
+> print("=" * 100)
+>
+> for target, label in targets.items():
+>     print(f"\n--- {label}: PC {target} ---")
+>     count = 0
+>
+>     for pc, line in parsed:
+>         actual = target_from_call(pc, line)
+>         if actual == target:
+>             print(line)
+>             print(f"    -> TARGET PC {actual}")
+>             count += 1
+>
+>     print("CALLSITES:", count)
+>
+> print("\n" + "=" * 100)
+> print("EXPLICIT TARGET CALCULATIONS")
+> print("=" * 100)
+>
+> checks = [
+>     (537050518, "call -0x52e8"),
+>     (537170331, "call -0x22b2f"),
+>     (537173066, "call -0x235de"),
+>     (537173069, "call -0x41ad1"),
+>     (537167608, "call 0xa9d"),
+> ]
+>
+> for pc, expected_text in checks:
+>     row = next((line for p, line in parsed if p == pc), None)
+>     if row is None:
+>         print(f"[MISSING] PC {pc}")
+>         continue
+>
+>     actual = target_from_call(pc, row)
+>     print(f"PC {pc}: {row.strip()}")
+>     print(f"    TARGET = {actual}")
+>
+> show(
+>     "CALLER26 - SOURCE OBJECT PASSED TO HELPER",
+>     537050460, 537050525
+> )
+>
+> show(
+>     "CALLER26 HELPER - STRUCTURE FIELD PROCESSING",
+>     537029295, 537029375
+> )
+>
+> show(
+>     "CALLER26 - ALLOCATE ARGUMENT AND FOLLOWING LOGIC",
+>     537052640, 537052750
+> )
+>
+> show(
+>     "EMPTY EXIT STUB - VERIFY ACTUAL BODY",
+>     537028195, 537028215
+> )
+>
+> show(
+>     "24-BYTE ALLOCATOR - IMPLEMENTATION",
+>     536904040, 536904115
+> )
+>
+> show(
+>     "ADAPTER - OBJECT PREPARATION AND ALLOCATION",
+>     537173051, 537173075
+> )
+>
+> show(
+>     "CREATEACCOUNT HELPER - DATA AND ACCOUNT METAS",
+>     537170326, 537170380
+> )
+>
+> print("\n" + "=" * 100)
+> print("ROUND20ZR COMPLETE - READ ONLY")
+> print("=" * 100)
+> PY
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ set -o pipefail
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ OUT="round20zr_signed_call_and_allocator.txt"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$OUT" ]; do
+>   OUT="round20zr_signed_call_and_allocator_${N}.txt"
+>   N=$((N + 1))
+> done
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 -u round20zr_signed_call_and_allocator.py 2>&1 | tee "$OUT"
+====================================================================================================
+DAWN ROUND20ZR - SIGNED CALL TARGET CORRECTION
+====================================================================================================
+SOURCE: round20e_bpf_analysis/disassembly.txt
+SOURCE SHA256: 3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055
+INSTRUCTIONS: 295529
+
+====================================================================================================
+CORRECTED CROSS-REFERENCES
+====================================================================================================
+
+--- EMPTY EXIT STUB: PC 537028205 ---
+536870928:      85 10 00 00 5c 66 02 00 call 0x2665c
+    -> TARGET PC 537028205
+536870958:      85 10 00 00 3e 66 02 00 call 0x2663e
+    -> TARGET PC 537028205
+536870999:      85 10 00 00 15 66 02 00 call 0x26615
+    -> TARGET PC 537028205
+536871040:      85 10 00 00 ec 65 02 00 call 0x265ec
+    -> TARGET PC 537028205
+536871138:      85 10 00 00 8a 65 02 00 call 0x2658a
+    -> TARGET PC 537028205
+536871188:      85 10 00 00 58 65 02 00 call 0x26558
+    -> TARGET PC 537028205
+536873447:      85 10 00 00 85 5c 02 00 call 0x25c85
+    -> TARGET PC 537028205
+536873517:      85 10 00 00 3f 5c 02 00 call 0x25c3f
+    -> TARGET PC 537028205
+536878140:      85 10 00 00 30 4a 02 00 call 0x24a30
+    -> TARGET PC 537028205
+536880868:      85 10 00 00 88 3f 02 00 call 0x23f88
+    -> TARGET PC 537028205
+536882216:      85 10 00 00 44 3a 02 00 call 0x23a44
+    -> TARGET PC 537028205
+536884681:      85 10 00 00 a3 30 02 00 call 0x230a3
+    -> TARGET PC 537028205
+536885263:      85 10 00 00 5d 2e 02 00 call 0x22e5d
+    -> TARGET PC 537028205
+536885431:      85 10 00 00 b5 2d 02 00 call 0x22db5
+    -> TARGET PC 537028205
+536885585:      85 10 00 00 1b 2d 02 00 call 0x22d1b
+    -> TARGET PC 537028205
+536885795:      85 10 00 00 49 2c 02 00 call 0x22c49
+    -> TARGET PC 537028205
+536885980:      85 10 00 00 90 2b 02 00 call 0x22b90
+    -> TARGET PC 537028205
+536886638:      85 10 00 00 fe 28 02 00 call 0x228fe
+    -> TARGET PC 537028205
+536886904:      85 10 00 00 f4 27 02 00 call 0x227f4
+    -> TARGET PC 537028205
+536887204:      85 10 00 00 c8 26 02 00 call 0x226c8
+    -> TARGET PC 537028205
+536887382:      85 10 00 00 16 26 02 00 call 0x22616
+    -> TARGET PC 537028205
+536887756:      85 10 00 00 a0 24 02 00 call 0x224a0
+    -> TARGET PC 537028205
+536887963:      85 10 00 00 d1 23 02 00 call 0x223d1
+    -> TARGET PC 537028205
+536888103:      85 10 00 00 45 23 02 00 call 0x22345
+    -> TARGET PC 537028205
+536889952:      85 10 00 00 0c 1c 02 00 call 0x21c0c
+    -> TARGET PC 537028205
+536890091:      85 10 00 00 81 1b 02 00 call 0x21b81
+    -> TARGET PC 537028205
+536890211:      85 10 00 00 09 1b 02 00 call 0x21b09
+    -> TARGET PC 537028205
+536890879:      85 10 00 00 6d 18 02 00 call 0x2186d
+    -> TARGET PC 537028205
+536891945:      85 10 00 00 43 14 02 00 call 0x21443
+    -> TARGET PC 537028205
+536892279:      85 10 00 00 f5 12 02 00 call 0x212f5
+    -> TARGET PC 537028205
+536892446:      85 10 00 00 4e 12 02 00 call 0x2124e
+    -> TARGET PC 537028205
+536892569:      85 10 00 00 d3 11 02 00 call 0x211d3
+    -> TARGET PC 537028205
+536897094:      85 10 00 00 26 00 02 00 call 0x20026
+    -> TARGET PC 537028205
+536900226:      85 10 00 00 ea f3 01 00 call 0x1f3ea
+    -> TARGET PC 537028205
+536903797:      85 10 00 00 f7 e5 01 00 call 0x1e5f7
+    -> TARGET PC 537028205
+536903859:      85 10 00 00 b9 e5 01 00 call 0x1e5b9
+    -> TARGET PC 537028205
+536903900:      85 10 00 00 90 e5 01 00 call 0x1e590
+    -> TARGET PC 537028205
+536903941:      85 10 00 00 67 e5 01 00 call 0x1e567
+    -> TARGET PC 537028205
+536908306:      85 10 00 00 5a d4 01 00 call 0x1d45a
+    -> TARGET PC 537028205
+536910392:      85 10 00 00 34 cc 01 00 call 0x1cc34
+    -> TARGET PC 537028205
+536911341:      85 10 00 00 7f c8 01 00 call 0x1c87f
+    -> TARGET PC 537028205
+536911667:      85 10 00 00 39 c7 01 00 call 0x1c739
+    -> TARGET PC 537028205
+536911816:      85 10 00 00 a4 c6 01 00 call 0x1c6a4
+    -> TARGET PC 537028205
+536912108:      85 10 00 00 80 c5 01 00 call 0x1c580
+    -> TARGET PC 537028205
+536916529:      85 10 00 00 3b b4 01 00 call 0x1b43b
+    -> TARGET PC 537028205
+536920808:      85 10 00 00 84 a3 01 00 call 0x1a384
+    -> TARGET PC 537028205
+536920851:      85 10 00 00 59 a3 01 00 call 0x1a359
+    -> TARGET PC 537028205
+536920992:      85 10 00 00 cc a2 01 00 call 0x1a2cc
+    -> TARGET PC 537028205
+536921034:      85 10 00 00 a2 a2 01 00 call 0x1a2a2
+    -> TARGET PC 537028205
+536921073:      85 10 00 00 7b a2 01 00 call 0x1a27b
+    -> TARGET PC 537028205
+536921390:      85 10 00 00 3e a1 01 00 call 0x1a13e
+    -> TARGET PC 537028205
+536924707:      85 10 00 00 49 94 01 00 call 0x19449
+    -> TARGET PC 537028205
+536926350:      85 10 00 00 de 8d 01 00 call 0x18dde
+    -> TARGET PC 537028205
+536926479:      85 10 00 00 5d 8d 01 00 call 0x18d5d
+    -> TARGET PC 537028205
+536928844:      85 10 00 00 20 84 01 00 call 0x18420
+    -> TARGET PC 537028205
+536928927:      85 10 00 00 cd 83 01 00 call 0x183cd
+    -> TARGET PC 537028205
+536929179:      85 10 00 00 d1 82 01 00 call 0x182d1
+    -> TARGET PC 537028205
+536929305:      85 10 00 00 53 82 01 00 call 0x18253
+    -> TARGET PC 537028205
+536929440:      85 10 00 00 cc 81 01 00 call 0x181cc
+    -> TARGET PC 537028205
+536929759:      85 10 00 00 8d 80 01 00 call 0x1808d
+    -> TARGET PC 537028205
+536929818:      85 10 00 00 52 80 01 00 call 0x18052
+    -> TARGET PC 537028205
+536929938:      85 10 00 00 da 7f 01 00 call 0x17fda
+    -> TARGET PC 537028205
+536934846:      85 10 00 00 ae 6c 01 00 call 0x16cae
+    -> TARGET PC 537028205
+536934899:      85 10 00 00 79 6c 01 00 call 0x16c79
+    -> TARGET PC 537028205
+536935327:      85 10 00 00 cd 6a 01 00 call 0x16acd
+    -> TARGET PC 537028205
+536935403:      85 10 00 00 81 6a 01 00 call 0x16a81
+    -> TARGET PC 537028205
+536935692:      85 10 00 00 60 69 01 00 call 0x16960
+    -> TARGET PC 537028205
+536935897:      85 10 00 00 93 68 01 00 call 0x16893
+    -> TARGET PC 537028205
+536936227:      85 10 00 00 49 67 01 00 call 0x16749
+    -> TARGET PC 537028205
+536936347:      85 10 00 00 d1 66 01 00 call 0x166d1
+    -> TARGET PC 537028205
+536936653:      85 10 00 00 9f 65 01 00 call 0x1659f
+    -> TARGET PC 537028205
+536936704:      85 10 00 00 6c 65 01 00 call 0x1656c
+    -> TARGET PC 537028205
+536937152:      85 10 00 00 ac 63 01 00 call 0x163ac
+    -> TARGET PC 537028205
+536937277:      85 10 00 00 2f 63 01 00 call 0x1632f
+    -> TARGET PC 537028205
+536942324:      85 10 00 00 78 4f 01 00 call 0x14f78
+    -> TARGET PC 537028205
+536942375:      85 10 00 00 45 4f 01 00 call 0x14f45
+    -> TARGET PC 537028205
+536942769:      85 10 00 00 bb 4d 01 00 call 0x14dbb
+    -> TARGET PC 537028205
+536942857:      85 10 00 00 63 4d 01 00 call 0x14d63
+    -> TARGET PC 537028205
+536942912:      85 10 00 00 2c 4d 01 00 call 0x14d2c
+    -> TARGET PC 537028205
+536943047:      85 10 00 00 a5 4c 01 00 call 0x14ca5
+    -> TARGET PC 537028205
+536943087:      85 10 00 00 7d 4c 01 00 call 0x14c7d
+    -> TARGET PC 537028205
+536943131:      85 10 00 00 51 4c 01 00 call 0x14c51
+    -> TARGET PC 537028205
+536943171:      85 10 00 00 29 4c 01 00 call 0x14c29
+    -> TARGET PC 537028205
+536943833:      85 10 00 00 93 49 01 00 call 0x14993
+    -> TARGET PC 537028205
+536943889:      85 10 00 00 5b 49 01 00 call 0x1495b
+    -> TARGET PC 537028205
+536943932:      85 10 00 00 30 49 01 00 call 0x14930
+    -> TARGET PC 537028205
+536944069:      85 10 00 00 a7 48 01 00 call 0x148a7
+    -> TARGET PC 537028205
+536944954:      85 10 00 00 32 45 01 00 call 0x14532
+    -> TARGET PC 537028205
+536944987:      85 10 00 00 11 45 01 00 call 0x14511
+    -> TARGET PC 537028205
+536945075:      85 10 00 00 b9 44 01 00 call 0x144b9
+    -> TARGET PC 537028205
+536945196:      85 10 00 00 40 44 01 00 call 0x14440
+    -> TARGET PC 537028205
+536945295:      85 10 00 00 dd 43 01 00 call 0x143dd
+    -> TARGET PC 537028205
+536945710:      85 10 00 00 3e 42 01 00 call 0x1423e
+    -> TARGET PC 537028205
+536947391:      85 10 00 00 ad 3b 01 00 call 0x13bad
+    -> TARGET PC 537028205
+536947778:      85 10 00 00 2a 3a 01 00 call 0x13a2a
+    -> TARGET PC 537028205
+536948149:      85 10 00 00 b7 38 01 00 call 0x138b7
+    -> TARGET PC 537028205
+536949482:      85 10 00 00 82 33 01 00 call 0x13382
+    -> TARGET PC 537028205
+536950027:      85 10 00 00 61 31 01 00 call 0x13161
+    -> TARGET PC 537028205
+536950322:      85 10 00 00 3a 30 01 00 call 0x1303a
+    -> TARGET PC 537028205
+536950382:      85 10 00 00 fe 2f 01 00 call 0x12ffe
+    -> TARGET PC 537028205
+536950424:      85 10 00 00 d4 2f 01 00 call 0x12fd4
+    -> TARGET PC 537028205
+536950657:      85 10 00 00 eb 2e 01 00 call 0x12eeb
+    -> TARGET PC 537028205
+536950719:      85 10 00 00 ad 2e 01 00 call 0x12ead
+    -> TARGET PC 537028205
+536950761:      85 10 00 00 83 2e 01 00 call 0x12e83
+    -> TARGET PC 537028205
+536953028:      85 10 00 00 a8 25 01 00 call 0x125a8
+    -> TARGET PC 537028205
+536953886:      85 10 00 00 4e 22 01 00 call 0x1224e
+    -> TARGET PC 537028205
+536954603:      85 10 00 00 81 1f 01 00 call 0x11f81
+    -> TARGET PC 537028205
+536955419:      85 10 00 00 51 1c 01 00 call 0x11c51
+    -> TARGET PC 537028205
+536956434:      85 10 00 00 5a 18 01 00 call 0x1185a
+    -> TARGET PC 537028205
+536958974:      85 10 00 00 6e 0e 01 00 call 0x10e6e
+    -> TARGET PC 537028205
+536959267:      85 10 00 00 49 0d 01 00 call 0x10d49
+    -> TARGET PC 537028205
+536961966:      85 10 00 00 be 02 01 00 call 0x102be
+    -> TARGET PC 537028205
+536963339:      85 10 00 00 61 fd 00 00 call 0xfd61
+    -> TARGET PC 537028205
+536963557:      85 10 00 00 87 fc 00 00 call 0xfc87
+    -> TARGET PC 537028205
+536963738:      85 10 00 00 d2 fb 00 00 call 0xfbd2
+    -> TARGET PC 537028205
+536963943:      85 10 00 00 05 fb 00 00 call 0xfb05
+    -> TARGET PC 537028205
+536965585:      85 10 00 00 9b f4 00 00 call 0xf49b
+    -> TARGET PC 537028205
+536965608:      85 10 00 00 84 f4 00 00 call 0xf484
+    -> TARGET PC 537028205
+536965665:      85 10 00 00 4b f4 00 00 call 0xf44b
+    -> TARGET PC 537028205
+536967608:      85 10 00 00 b4 ec 00 00 call 0xecb4
+    -> TARGET PC 537028205
+536970302:      85 10 00 00 2e e2 00 00 call 0xe22e
+    -> TARGET PC 537028205
+536970849:      85 10 00 00 0b e0 00 00 call 0xe00b
+    -> TARGET PC 537028205
+536972039:      85 10 00 00 65 db 00 00 call 0xdb65
+    -> TARGET PC 537028205
+536974442:      85 10 00 00 02 d2 00 00 call 0xd202
+    -> TARGET PC 537028205
+536979186:      85 10 00 00 7a bf 00 00 call 0xbf7a
+    -> TARGET PC 537028205
+536981828:      85 10 00 00 28 b5 00 00 call 0xb528
+    -> TARGET PC 537028205
+536981910:      85 10 00 00 d6 b4 00 00 call 0xb4d6
+    -> TARGET PC 537028205
+536984084:      85 10 00 00 58 ac 00 00 call 0xac58
+    -> TARGET PC 537028205
+536984152:      85 10 00 00 14 ac 00 00 call 0xac14
+    -> TARGET PC 537028205
+536984785:      85 10 00 00 9b a9 00 00 call 0xa99b
+    -> TARGET PC 537028205
+536984848:      85 10 00 00 5c a9 00 00 call 0xa95c
+    -> TARGET PC 537028205
+536984971:      85 10 00 00 e1 a8 00 00 call 0xa8e1
+    -> TARGET PC 537028205
+536985321:      85 10 00 00 83 a7 00 00 call 0xa783
+    -> TARGET PC 537028205
+536985390:      85 10 00 00 3e a7 00 00 call 0xa73e
+    -> TARGET PC 537028205
+536985432:      85 10 00 00 14 a7 00 00 call 0xa714
+    -> TARGET PC 537028205
+536989608:      85 10 00 00 c4 96 00 00 call 0x96c4
+    -> TARGET PC 537028205
+536989684:      85 10 00 00 78 96 00 00 call 0x9678
+    -> TARGET PC 537028205
+536989726:      85 10 00 00 4e 96 00 00 call 0x964e
+    -> TARGET PC 537028205
+536989887:      85 10 00 00 ad 95 00 00 call 0x95ad
+    -> TARGET PC 537028205
+536990247:      85 10 00 00 45 94 00 00 call 0x9445
+    -> TARGET PC 537028205
+536990320:      85 10 00 00 fc 93 00 00 call 0x93fc
+    -> TARGET PC 537028205
+536990369:      85 10 00 00 cb 93 00 00 call 0x93cb
+    -> TARGET PC 537028205
+536991847:      85 10 00 00 05 8e 00 00 call 0x8e05
+    -> TARGET PC 537028205
+536991919:      85 10 00 00 bd 8d 00 00 call 0x8dbd
+    -> TARGET PC 537028205
+536991961:      85 10 00 00 93 8d 00 00 call 0x8d93
+    -> TARGET PC 537028205
+536992132:      85 10 00 00 e8 8c 00 00 call 0x8ce8
+    -> TARGET PC 537028205
+536992643:      85 10 00 00 e9 8a 00 00 call 0x8ae9
+    -> TARGET PC 537028205
+536992997:      85 10 00 00 87 89 00 00 call 0x8987
+    -> TARGET PC 537028205
+536993503:      85 10 00 00 8d 87 00 00 call 0x878d
+    -> TARGET PC 537028205
+536993558:      85 10 00 00 56 87 00 00 call 0x8756
+    -> TARGET PC 537028205
+536993613:      85 10 00 00 1f 87 00 00 call 0x871f
+    -> TARGET PC 537028205
+536993670:      85 10 00 00 e6 86 00 00 call 0x86e6
+    -> TARGET PC 537028205
+536993875:      85 10 00 00 19 86 00 00 call 0x8619
+    -> TARGET PC 537028205
+536995049:      85 10 00 00 83 81 00 00 call 0x8183
+    -> TARGET PC 537028205
+536995100:      85 10 00 00 50 81 00 00 call 0x8150
+    -> TARGET PC 537028205
+536995154:      85 10 00 00 1a 81 00 00 call 0x811a
+    -> TARGET PC 537028205
+536995205:      85 10 00 00 e7 80 00 00 call 0x80e7
+    -> TARGET PC 537028205
+537000423:      85 10 00 00 85 6c 00 00 call 0x6c85
+    -> TARGET PC 537028205
+537003682:      85 10 00 00 ca 5f 00 00 call 0x5fca
+    -> TARGET PC 537028205
+537003739:      85 10 00 00 91 5f 00 00 call 0x5f91
+    -> TARGET PC 537028205
+537003819:      85 10 00 00 41 5f 00 00 call 0x5f41
+    -> TARGET PC 537028205
+537003862:      85 10 00 00 16 5f 00 00 call 0x5f16
+    -> TARGET PC 537028205
+537003926:      85 10 00 00 d6 5e 00 00 call 0x5ed6
+    -> TARGET PC 537028205
+537005858:      85 10 00 00 4a 57 00 00 call 0x574a
+    -> TARGET PC 537028205
+537005956:      85 10 00 00 e8 56 00 00 call 0x56e8
+    -> TARGET PC 537028205
+537005987:      85 10 00 00 c9 56 00 00 call 0x56c9
+    -> TARGET PC 537028205
+537006018:      85 10 00 00 aa 56 00 00 call 0x56aa
+    -> TARGET PC 537028205
+537006046:      85 10 00 00 8e 56 00 00 call 0x568e
+    -> TARGET PC 537028205
+537006128:      85 10 00 00 3c 56 00 00 call 0x563c
+    -> TARGET PC 537028205
+537006176:      85 10 00 00 0c 56 00 00 call 0x560c
+    -> TARGET PC 537028205
+537006224:      85 10 00 00 dc 55 00 00 call 0x55dc
+    -> TARGET PC 537028205
+537006434:      85 10 00 00 0a 55 00 00 call 0x550a
+    -> TARGET PC 537028205
+537009701:      85 10 00 00 47 48 00 00 call 0x4847
+    -> TARGET PC 537028205
+537010037:      85 10 00 00 f7 46 00 00 call 0x46f7
+    -> TARGET PC 537028205
+537010108:      85 10 00 00 b0 46 00 00 call 0x46b0
+    -> TARGET PC 537028205
+537010161:      85 10 00 00 7b 46 00 00 call 0x467b
+    -> TARGET PC 537028205
+537010244:      85 10 00 00 28 46 00 00 call 0x4628
+    -> TARGET PC 537028205
+537010297:      85 10 00 00 f3 45 00 00 call 0x45f3
+    -> TARGET PC 537028205
+537010362:      85 10 00 00 b2 45 00 00 call 0x45b2
+    -> TARGET PC 537028205
+537010415:      85 10 00 00 7d 45 00 00 call 0x457d
+    -> TARGET PC 537028205
+537010761:      85 10 00 00 23 44 00 00 call 0x4423
+    -> TARGET PC 537028205
+537011240:      85 10 00 00 44 42 00 00 call 0x4244
+    -> TARGET PC 537028205
+537012820:      85 10 00 00 18 3c 00 00 call 0x3c18
+    -> TARGET PC 537028205
+537013020:      85 10 00 00 50 3b 00 00 call 0x3b50
+    -> TARGET PC 537028205
+537013068:      85 10 00 00 20 3b 00 00 call 0x3b20
+    -> TARGET PC 537028205
+537013763:      85 10 00 00 69 38 00 00 call 0x3869
+    -> TARGET PC 537028205
+537014459:      85 10 00 00 b1 35 00 00 call 0x35b1
+    -> TARGET PC 537028205
+537014509:      85 10 00 00 7f 35 00 00 call 0x357f
+    -> TARGET PC 537028205
+537016087:      85 10 00 00 55 2f 00 00 call 0x2f55
+    -> TARGET PC 537028205
+537016137:      85 10 00 00 23 2f 00 00 call 0x2f23
+    -> TARGET PC 537028205
+537016514:      85 10 00 00 aa 2d 00 00 call 0x2daa
+    -> TARGET PC 537028205
+537016562:      85 10 00 00 7a 2d 00 00 call 0x2d7a
+    -> TARGET PC 537028205
+537019568:      85 10 00 00 bc 21 00 00 call 0x21bc
+    -> TARGET PC 537028205
+537023445:      85 10 00 00 97 12 00 00 call 0x1297
+    -> TARGET PC 537028205
+537023495:      85 10 00 00 65 12 00 00 call 0x1265
+    -> TARGET PC 537028205
+537023555:      85 10 00 00 29 12 00 00 call 0x1229
+    -> TARGET PC 537028205
+537023630:      85 10 00 00 de 11 00 00 call 0x11de
+    -> TARGET PC 537028205
+537023693:      85 10 00 00 9f 11 00 00 call 0x119f
+    -> TARGET PC 537028205
+537023768:      85 10 00 00 54 11 00 00 call 0x1154
+    -> TARGET PC 537028205
+537023897:      85 10 00 00 d3 10 00 00 call 0x10d3
+    -> TARGET PC 537028205
+537023954:      85 10 00 00 9a 10 00 00 call 0x109a
+    -> TARGET PC 537028205
+537024058:      85 10 00 00 32 10 00 00 call 0x1032
+    -> TARGET PC 537028205
+537024116:      85 10 00 00 f8 0f 00 00 call 0xff8
+    -> TARGET PC 537028205
+537024182:      85 10 00 00 b6 0f 00 00 call 0xfb6
+    -> TARGET PC 537028205
+537024266:      85 10 00 00 62 0f 00 00 call 0xf62
+    -> TARGET PC 537028205
+537024342:      85 10 00 00 16 0f 00 00 call 0xf16
+    -> TARGET PC 537028205
+537024489:      85 10 00 00 83 0e 00 00 call 0xe83
+    -> TARGET PC 537028205
+537024514:      85 10 00 00 6a 0e 00 00 call 0xe6a
+    -> TARGET PC 537028205
+537024573:      85 10 00 00 2f 0e 00 00 call 0xe2f
+    -> TARGET PC 537028205
+537024687:      85 10 00 00 bd 0d 00 00 call 0xdbd
+    -> TARGET PC 537028205
+537024794:      85 10 00 00 52 0d 00 00 call 0xd52
+    -> TARGET PC 537028205
+537026323:      85 10 00 00 59 07 00 00 call 0x759
+    -> TARGET PC 537028205
+537026915:      85 10 00 00 09 05 00 00 call 0x509
+    -> TARGET PC 537028205
+537026961:      85 10 00 00 db 04 00 00 call 0x4db
+    -> TARGET PC 537028205
+537027367:      85 10 00 00 45 03 00 00 call 0x345
+    -> TARGET PC 537028205
+537028219:      85 10 00 00 f1 ff ff ff call -0xf
+    -> TARGET PC 537028205
+537028816:      85 10 00 00 9c fd ff ff call -0x264
+    -> TARGET PC 537028205
+537028834:      85 10 00 00 8a fd ff ff call -0x276
+    -> TARGET PC 537028205
+537028876:      85 10 00 00 60 fd ff ff call -0x2a0
+    -> TARGET PC 537028205
+537028894:      85 10 00 00 4e fd ff ff call -0x2b2
+    -> TARGET PC 537028205
+537028957:      85 10 00 00 0f fd ff ff call -0x2f1
+    -> TARGET PC 537028205
+537029852:      85 10 00 00 90 f9 ff ff call -0x670
+    -> TARGET PC 537028205
+537029933:      85 10 00 00 3f f9 ff ff call -0x6c1
+    -> TARGET PC 537028205
+537031352:      85 10 00 00 b4 f3 ff ff call -0xc4c
+    -> TARGET PC 537028205
+537031491:      85 10 00 00 29 f3 ff ff call -0xcd7
+    -> TARGET PC 537028205
+537031716:      85 10 00 00 48 f2 ff ff call -0xdb8
+    -> TARGET PC 537028205
+537032100:      85 10 00 00 c8 f0 ff ff call -0xf38
+    -> TARGET PC 537028205
+537032326:      85 10 00 00 e6 ef ff ff call -0x101a
+    -> TARGET PC 537028205
+537032655:      85 10 00 00 9d ee ff ff call -0x1163
+    -> TARGET PC 537028205
+537033324:      85 10 00 00 00 ec ff ff call -0x1400
+    -> TARGET PC 537028205
+537035909:      85 10 00 00 e7 e1 ff ff call -0x1e19
+    -> TARGET PC 537028205
+537041897:      85 10 00 00 83 ca ff ff call -0x357d
+    -> TARGET PC 537028205
+537042403:      85 10 00 00 89 c8 ff ff call -0x3777
+    -> TARGET PC 537028205
+537042602:      85 10 00 00 c2 c7 ff ff call -0x383e
+    -> TARGET PC 537028205
+537049594:      85 10 00 00 72 ac ff ff call -0x538e
+    -> TARGET PC 537028205
+537049639:      85 10 00 00 45 ac ff ff call -0x53bb
+    -> TARGET PC 537028205
+537051893:      85 10 00 00 77 a3 ff ff call -0x5c89
+    -> TARGET PC 537028205
+537053577:      85 10 00 00 e3 9c ff ff call -0x631d
+    -> TARGET PC 537028205
+537062409:      85 10 00 00 63 7a ff ff call -0x859d
+    -> TARGET PC 537028205
+537062460:      85 10 00 00 30 7a ff ff call -0x85d0
+    -> TARGET PC 537028205
+537063286:      85 10 00 00 f6 76 ff ff call -0x890a
+    -> TARGET PC 537028205
+537070342:      85 10 00 00 66 5b ff ff call -0xa49a
+    -> TARGET PC 537028205
+537070476:      85 10 00 00 e0 5a ff ff call -0xa520
+    -> TARGET PC 537028205
+537081457:      85 10 00 00 fb 2f ff ff call -0xd005
+    -> TARGET PC 537028205
+537081513:      85 10 00 00 c3 2f ff ff call -0xd03d
+    -> TARGET PC 537028205
+537098530:      85 10 00 00 4a ed fe ff call -0x112b6
+    -> TARGET PC 537028205
+537098635:      85 10 00 00 e1 ec fe ff call -0x1131f
+    -> TARGET PC 537028205
+537112692:      85 10 00 00 f8 b5 fe ff call -0x14a08
+    -> TARGET PC 537028205
+537112710:      85 10 00 00 e6 b5 fe ff call -0x14a1a
+    -> TARGET PC 537028205
+537113782:      85 10 00 00 b6 b1 fe ff call -0x14e4a
+    -> TARGET PC 537028205
+537113792:      85 10 00 00 ac b1 fe ff call -0x14e54
+    -> TARGET PC 537028205
+537114608:      85 10 00 00 7c ae fe ff call -0x15184
+    -> TARGET PC 537028205
+537114862:      85 10 00 00 7e ad fe ff call -0x15282
+    -> TARGET PC 537028205
+537114938:      85 10 00 00 32 ad fe ff call -0x152ce
+    -> TARGET PC 537028205
+537115831:      85 10 00 00 b5 a9 fe ff call -0x1564b
+    -> TARGET PC 537028205
+537117427:      85 10 00 00 79 a3 fe ff call -0x15c87
+    -> TARGET PC 537028205
+537119284:      85 10 00 00 38 9c fe ff call -0x163c8
+    -> TARGET PC 537028205
+537119515:      85 10 00 00 51 9b fe ff call -0x164af
+    -> TARGET PC 537028205
+537120398:      85 10 00 00 de 97 fe ff call -0x16822
+    -> TARGET PC 537028205
+537121201:      85 10 00 00 bb 94 fe ff call -0x16b45
+    -> TARGET PC 537028205
+537121453:      85 10 00 00 bf 93 fe ff call -0x16c41
+    -> TARGET PC 537028205
+537122714:      85 10 00 00 d2 8e fe ff call -0x1712e
+    -> TARGET PC 537028205
+537122754:      85 10 00 00 aa 8e fe ff call -0x17156
+    -> TARGET PC 537028205
+537122796:      85 10 00 00 80 8e fe ff call -0x17180
+    -> TARGET PC 537028205
+537123003:      85 10 00 00 b1 8d fe ff call -0x1724f
+    -> TARGET PC 537028205
+537123033:      85 10 00 00 93 8d fe ff call -0x1726d
+    -> TARGET PC 537028205
+537123805:      85 10 00 00 8f 8a fe ff call -0x17571
+    -> TARGET PC 537028205
+537125864:      85 10 00 00 84 82 fe ff call -0x17d7c
+    -> TARGET PC 537028205
+537126758:      85 10 00 00 06 7f fe ff call -0x180fa
+    -> TARGET PC 537028205
+537127150:      85 10 00 00 7e 7d fe ff call -0x18282
+    -> TARGET PC 537028205
+537127296:      85 10 00 00 ec 7c fe ff call -0x18314
+    -> TARGET PC 537028205
+537127786:      85 10 00 00 02 7b fe ff call -0x184fe
+    -> TARGET PC 537028205
+537127864:      85 10 00 00 b4 7a fe ff call -0x1854c
+    -> TARGET PC 537028205
+537127936:      85 10 00 00 6c 7a fe ff call -0x18594
+    -> TARGET PC 537028205
+537129316:      85 10 00 00 08 75 fe ff call -0x18af8
+    -> TARGET PC 537028205
+537129658:      85 10 00 00 b2 73 fe ff call -0x18c4e
+    -> TARGET PC 537028205
+537131142:      85 10 00 00 e6 6d fe ff call -0x1921a
+    -> TARGET PC 537028205
+537131232:      85 10 00 00 8c 6d fe ff call -0x19274
+    -> TARGET PC 537028205
+537131768:      85 10 00 00 74 6b fe ff call -0x1948c
+    -> TARGET PC 537028205
+537131957:      85 10 00 00 b7 6a fe ff call -0x19549
+    -> TARGET PC 537028205
+537132099:      85 10 00 00 29 6a fe ff call -0x195d7
+    -> TARGET PC 537028205
+537132845:      85 10 00 00 3f 67 fe ff call -0x198c1
+    -> TARGET PC 537028205
+537133605:      85 10 00 00 47 64 fe ff call -0x19bb9
+    -> TARGET PC 537028205
+537134222:      85 10 00 00 de 61 fe ff call -0x19e22
+    -> TARGET PC 537028205
+537136244:      85 10 00 00 f8 59 fe ff call -0x1a608
+    -> TARGET PC 537028205
+537136763:      85 10 00 00 f1 57 fe ff call -0x1a80f
+    -> TARGET PC 537028205
+537139844:      85 10 00 00 e8 4b fe ff call -0x1b418
+    -> TARGET PC 537028205
+537144103:      85 10 00 00 45 3b fe ff call -0x1c4bb
+    -> TARGET PC 537028205
+537144226:      85 10 00 00 ca 3a fe ff call -0x1c536
+    -> TARGET PC 537028205
+537144545:      85 10 00 00 8b 39 fe ff call -0x1c675
+    -> TARGET PC 537028205
+537144710:      85 10 00 00 e6 38 fe ff call -0x1c71a
+    -> TARGET PC 537028205
+537145714:      85 10 00 00 fa 34 fe ff call -0x1cb06
+    -> TARGET PC 537028205
+537146196:      85 10 00 00 18 33 fe ff call -0x1cce8
+    -> TARGET PC 537028205
+537147399:      85 10 00 00 65 2e fe ff call -0x1d19b
+    -> TARGET PC 537028205
+537147455:      85 10 00 00 2d 2e fe ff call -0x1d1d3
+    -> TARGET PC 537028205
+537147619:      85 10 00 00 89 2d fe ff call -0x1d277
+    -> TARGET PC 537028205
+537147646:      85 10 00 00 6e 2d fe ff call -0x1d292
+    -> TARGET PC 537028205
+537148842:      85 10 00 00 c2 28 fe ff call -0x1d73e
+    -> TARGET PC 537028205
+537148992:      85 10 00 00 2c 28 fe ff call -0x1d7d4
+    -> TARGET PC 537028205
+537149149:      85 10 00 00 8f 27 fe ff call -0x1d871
+    -> TARGET PC 537028205
+537149302:      85 10 00 00 f6 26 fe ff call -0x1d90a
+    -> TARGET PC 537028205
+537149685:      85 10 00 00 77 25 fe ff call -0x1da89
+    -> TARGET PC 537028205
+537150395:      85 10 00 00 b1 22 fe ff call -0x1dd4f
+    -> TARGET PC 537028205
+537152438:      85 10 00 00 b6 1a fe ff call -0x1e54a
+    -> TARGET PC 537028205
+537152600:      85 10 00 00 14 1a fe ff call -0x1e5ec
+    -> TARGET PC 537028205
+537152668:      85 10 00 00 d0 19 fe ff call -0x1e630
+    -> TARGET PC 537028205
+537153305:      85 10 00 00 53 17 fe ff call -0x1e8ad
+    -> TARGET PC 537028205
+537153332:      85 10 00 00 38 17 fe ff call -0x1e8c8
+    -> TARGET PC 537028205
+537154053:      85 10 00 00 67 14 fe ff call -0x1eb99
+    -> TARGET PC 537028205
+537157320:      85 10 00 00 a4 07 fe ff call -0x1f85c
+    -> TARGET PC 537028205
+537157350:      85 10 00 00 86 07 fe ff call -0x1f87a
+    -> TARGET PC 537028205
+537157446:      85 10 00 00 26 07 fe ff call -0x1f8da
+    -> TARGET PC 537028205
+537157747:      85 10 00 00 f9 05 fe ff call -0x1fa07
+    -> TARGET PC 537028205
+537157795:      85 10 00 00 c9 05 fe ff call -0x1fa37
+    -> TARGET PC 537028205
+537158737:      85 10 00 00 1b 02 fe ff call -0x1fde5
+    -> TARGET PC 537028205
+537160687:      85 10 00 00 7d fa fd ff call -0x20583
+    -> TARGET PC 537028205
+537160861:      85 10 00 00 cf f9 fd ff call -0x20631
+    -> TARGET PC 537028205
+537161290:      85 10 00 00 22 f8 fd ff call -0x207de
+    -> TARGET PC 537028205
+537161598:      85 10 00 00 ee f6 fd ff call -0x20912
+    -> TARGET PC 537028205
+537161709:      85 10 00 00 7f f6 fd ff call -0x20981
+    -> TARGET PC 537028205
+537161884:      85 10 00 00 d0 f5 fd ff call -0x20a30
+    -> TARGET PC 537028205
+537161998:      85 10 00 00 5e f5 fd ff call -0x20aa2
+    -> TARGET PC 537028205
+537162180:      85 10 00 00 a8 f4 fd ff call -0x20b58
+    -> TARGET PC 537028205
+537162362:      85 10 00 00 f2 f3 fd ff call -0x20c0e
+    -> TARGET PC 537028205
+537163082:      85 10 00 00 22 f1 fd ff call -0x20ede
+    -> TARGET PC 537028205
+537164044:      85 10 00 00 60 ed fd ff call -0x212a0
+    -> TARGET PC 537028205
+537164167:      85 10 00 00 e5 ec fd ff call -0x2131b
+    -> TARGET PC 537028205
+537164244:      85 10 00 00 98 ec fd ff call -0x21368
+    -> TARGET PC 537028205
+537165070:      85 10 00 00 5e e9 fd ff call -0x216a2
+    -> TARGET PC 537028205
+537165166:      85 10 00 00 fe e8 fd ff call -0x21702
+    -> TARGET PC 537028205
+537165339:      85 10 00 00 51 e8 fd ff call -0x217af
+    -> TARGET PC 537028205
+537165755:      85 10 00 00 b1 e6 fd ff call -0x2194f
+    -> TARGET PC 537028205
+537165814:      85 10 00 00 76 e6 fd ff call -0x2198a
+    -> TARGET PC 537028205
+537166007:      85 10 00 00 b5 e5 fd ff call -0x21a4b
+    -> TARGET PC 537028205
+537166455:      85 10 00 00 f5 e3 fd ff call -0x21c0b
+    -> TARGET PC 537028205
+537167636:      85 10 00 00 58 df fd ff call -0x220a8
+    -> TARGET PC 537028205
+537167855:      85 10 00 00 7d de fd ff call -0x22183
+    -> TARGET PC 537028205
+537167983:      85 10 00 00 fd dd fd ff call -0x22203
+    -> TARGET PC 537028205
+537168040:      85 10 00 00 c4 dd fd ff call -0x2223c
+    -> TARGET PC 537028205
+537168209:      85 10 00 00 1b dd fd ff call -0x222e5
+    -> TARGET PC 537028205
+537168286:      85 10 00 00 ce dc fd ff call -0x22332
+    -> TARGET PC 537028205
+537168304:      85 10 00 00 bc dc fd ff call -0x22344
+    -> TARGET PC 537028205
+537168348:      85 10 00 00 90 dc fd ff call -0x22370
+    -> TARGET PC 537028205
+537168401:      85 10 00 00 5b dc fd ff call -0x223a5
+    -> TARGET PC 537028205
+537168931:      85 10 00 00 49 da fd ff call -0x225b7
+    -> TARGET PC 537028205
+537169418:      85 10 00 00 62 d8 fd ff call -0x2279e
+    -> TARGET PC 537028205
+537170279:      85 10 00 00 05 d5 fd ff call -0x22afb
+    -> TARGET PC 537028205
+537170331:      85 10 00 00 d1 d4 fd ff call -0x22b2f
+    -> TARGET PC 537028205
+537170386:      85 10 00 00 9a d4 fd ff call -0x22b66
+    -> TARGET PC 537028205
+537170429:      85 10 00 00 6f d4 fd ff call -0x22b91
+    -> TARGET PC 537028205
+537170466:      85 10 00 00 4a d4 fd ff call -0x22bb6
+    -> TARGET PC 537028205
+537170681:      85 10 00 00 73 d3 fd ff call -0x22c8d
+    -> TARGET PC 537028205
+537171256:      85 10 00 00 34 d1 fd ff call -0x22ecc
+    -> TARGET PC 537028205
+537171404:      85 10 00 00 a0 d0 fd ff call -0x22f60
+    -> TARGET PC 537028205
+537171430:      85 10 00 00 86 d0 fd ff call -0x22f7a
+    -> TARGET PC 537028205
+537171617:      85 10 00 00 cb cf fd ff call -0x23035
+    -> TARGET PC 537028205
+537171686:      85 10 00 00 86 cf fd ff call -0x2307a
+    -> TARGET PC 537028205
+537171774:      85 10 00 00 2e cf fd ff call -0x230d2
+    -> TARGET PC 537028205
+537171807:      85 10 00 00 0d cf fd ff call -0x230f3
+    -> TARGET PC 537028205
+537172214:      85 10 00 00 76 cd fd ff call -0x2328a
+    -> TARGET PC 537028205
+537172450:      85 10 00 00 8a cc fd ff call -0x23376
+    -> TARGET PC 537028205
+537172485:      85 10 00 00 67 cc fd ff call -0x23399
+    -> TARGET PC 537028205
+537173000:      85 10 00 00 64 ca fd ff call -0x2359c
+    -> TARGET PC 537028205
+537173012:      85 10 00 00 58 ca fd ff call -0x235a8
+    -> TARGET PC 537028205
+537173021:      85 10 00 00 4f ca fd ff call -0x235b1
+    -> TARGET PC 537028205
+537173066:      85 10 00 00 22 ca fd ff call -0x235de
+    -> TARGET PC 537028205
+537173168:      85 10 00 00 bc c9 fd ff call -0x23644
+    -> TARGET PC 537028205
+537173265:      85 10 00 00 5b c9 fd ff call -0x236a5
+    -> TARGET PC 537028205
+537173468:      85 10 00 00 90 c8 fd ff call -0x23770
+    -> TARGET PC 537028205
+537173590:      85 10 00 00 16 c8 fd ff call -0x237ea
+    -> TARGET PC 537028205
+537173643:      85 10 00 00 e1 c7 fd ff call -0x2381f
+    -> TARGET PC 537028205
+CALLSITES: 371
+
+--- CALLER26 STRUCTURE HELPER: PC 537029295 ---
+537028576:      85 10 00 00 ce 02 00 00 call 0x2ce
+    -> TARGET PC 537029295
+537029031:      85 10 00 00 07 01 00 00 call 0x107
+    -> TARGET PC 537029295
+537035004:      85 10 00 00 b2 e9 ff ff call -0x164e
+    -> TARGET PC 537029295
+537035068:      85 10 00 00 72 e9 ff ff call -0x168e
+    -> TARGET PC 537029295
+537038434:      85 10 00 00 4c dc ff ff call -0x23b4
+    -> TARGET PC 537029295
+537041985:      85 10 00 00 6d ce ff ff call -0x3193
+    -> TARGET PC 537029295
+537050518:      85 10 00 00 18 ad ff ff call -0x52e8
+    -> TARGET PC 537029295
+537055735:      85 10 00 00 b7 98 ff ff call -0x6749
+    -> TARGET PC 537029295
+537055817:      85 10 00 00 65 98 ff ff call -0x679b
+    -> TARGET PC 537029295
+537057008:      85 10 00 00 be 93 ff ff call -0x6c42
+    -> TARGET PC 537029295
+537060307:      85 10 00 00 db 86 ff ff call -0x7925
+    -> TARGET PC 537029295
+537063454:      85 10 00 00 90 7a ff ff call -0x8570
+    -> TARGET PC 537029295
+537063943:      85 10 00 00 a7 78 ff ff call -0x8759
+    -> TARGET PC 537029295
+537064476:      85 10 00 00 92 76 ff ff call -0x896e
+    -> TARGET PC 537029295
+537064745:      85 10 00 00 85 75 ff ff call -0x8a7b
+    -> TARGET PC 537029295
+537064921:      85 10 00 00 d5 74 ff ff call -0x8b2b
+    -> TARGET PC 537029295
+537069256:      85 10 00 00 e6 63 ff ff call -0x9c1a
+    -> TARGET PC 537029295
+537069504:      85 10 00 00 ee 62 ff ff call -0x9d12
+    -> TARGET PC 537029295
+537070805:      85 10 00 00 d9 5d ff ff call -0xa227
+    -> TARGET PC 537029295
+537072233:      85 10 00 00 45 58 ff ff call -0xa7bb
+    -> TARGET PC 537029295
+537073476:      85 10 00 00 6a 53 ff ff call -0xac96
+    -> TARGET PC 537029295
+537074756:      85 10 00 00 6a 4e ff ff call -0xb196
+    -> TARGET PC 537029295
+537079708:      85 10 00 00 12 3b ff ff call -0xc4ee
+    -> TARGET PC 537029295
+537079718:      85 10 00 00 08 3b ff ff call -0xc4f8
+    -> TARGET PC 537029295
+537079738:      85 10 00 00 f4 3a ff ff call -0xc50c
+    -> TARGET PC 537029295
+537079765:      85 10 00 00 d9 3a ff ff call -0xc527
+    -> TARGET PC 537029295
+537079772:      85 10 00 00 d2 3a ff ff call -0xc52e
+    -> TARGET PC 537029295
+537079782:      85 10 00 00 c8 3a ff ff call -0xc538
+    -> TARGET PC 537029295
+537079794:      85 10 00 00 bc 3a ff ff call -0xc544
+    -> TARGET PC 537029295
+537079802:      85 10 00 00 b4 3a ff ff call -0xc54c
+    -> TARGET PC 537029295
+537080722:      85 10 00 00 1c 37 ff ff call -0xc8e4
+    -> TARGET PC 537029295
+537082239:      85 10 00 00 2f 31 ff ff call -0xced1
+    -> TARGET PC 537029295
+537082457:      85 10 00 00 55 30 ff ff call -0xcfab
+    -> TARGET PC 537029295
+537083540:      85 10 00 00 1a 2c ff ff call -0xd3e6
+    -> TARGET PC 537029295
+537084195:      85 10 00 00 8b 29 ff ff call -0xd675
+    -> TARGET PC 537029295
+537085261:      85 10 00 00 61 25 ff ff call -0xda9f
+    -> TARGET PC 537029295
+537085964:      85 10 00 00 a2 22 ff ff call -0xdd5e
+    -> TARGET PC 537029295
+537086771:      85 10 00 00 7b 1f ff ff call -0xe085
+    -> TARGET PC 537029295
+537087839:      85 10 00 00 4f 1b ff ff call -0xe4b1
+    -> TARGET PC 537029295
+537088450:      85 10 00 00 ec 18 ff ff call -0xe714
+    -> TARGET PC 537029295
+537090305:      85 10 00 00 ad 11 ff ff call -0xee53
+    -> TARGET PC 537029295
+537090857:      85 10 00 00 85 0f ff ff call -0xf07b
+    -> TARGET PC 537029295
+537091091:      85 10 00 00 9b 0e ff ff call -0xf165
+    -> TARGET PC 537029295
+537091747:      85 10 00 00 0b 0c ff ff call -0xf3f5
+    -> TARGET PC 537029295
+537091866:      85 10 00 00 94 0b ff ff call -0xf46c
+    -> TARGET PC 537029295
+537091975:      85 10 00 00 27 0b ff ff call -0xf4d9
+    -> TARGET PC 537029295
+537093836:      85 10 00 00 e2 03 ff ff call -0xfc1e
+    -> TARGET PC 537029295
+537093930:      85 10 00 00 84 03 ff ff call -0xfc7c
+    -> TARGET PC 537029295
+537094077:      85 10 00 00 f1 02 ff ff call -0xfd0f
+    -> TARGET PC 537029295
+537094830:      85 10 00 00 00 00 ff ff call -0x10000
+    -> TARGET PC 537029295
+537097241:      85 10 00 00 95 f6 fe ff call -0x1096b
+    -> TARGET PC 537029295
+537097827:      85 10 00 00 4b f4 fe ff call -0x10bb5
+    -> TARGET PC 537029295
+537099781:      85 10 00 00 a9 ec fe ff call -0x11357
+    -> TARGET PC 537029295
+537100296:      85 10 00 00 a6 ea fe ff call -0x1155a
+    -> TARGET PC 537029295
+537100390:      85 10 00 00 48 ea fe ff call -0x115b8
+    -> TARGET PC 537029295
+537100537:      85 10 00 00 b5 e9 fe ff call -0x1164b
+    -> TARGET PC 537029295
+537101292:      85 10 00 00 c2 e6 fe ff call -0x1193e
+    -> TARGET PC 537029295
+537101939:      85 10 00 00 3b e4 fe ff call -0x11bc5
+    -> TARGET PC 537029295
+537102804:      85 10 00 00 da e0 fe ff call -0x11f26
+    -> TARGET PC 537029295
+537103027:      85 10 00 00 fb df fe ff call -0x12005
+    -> TARGET PC 537029295
+537103252:      85 10 00 00 1a df fe ff call -0x120e6
+    -> TARGET PC 537029295
+537104916:      85 10 00 00 9a d8 fe ff call -0x12766
+    -> TARGET PC 537029295
+537105738:      85 10 00 00 64 d5 fe ff call -0x12a9c
+    -> TARGET PC 537029295
+537107617:      85 10 00 00 0d ce fe ff call -0x131f3
+    -> TARGET PC 537029295
+537107936:      85 10 00 00 ce cc fe ff call -0x13332
+    -> TARGET PC 537029295
+537108981:      85 10 00 00 b9 c8 fe ff call -0x13747
+    -> TARGET PC 537029295
+537108999:      85 10 00 00 a7 c8 fe ff call -0x13759
+    -> TARGET PC 537029295
+537109803:      85 10 00 00 83 c5 fe ff call -0x13a7d
+    -> TARGET PC 537029295
+537110240:      85 10 00 00 ce c3 fe ff call -0x13c32
+    -> TARGET PC 537029295
+537111723:      85 10 00 00 03 be fe ff call -0x141fd
+    -> TARGET PC 537029295
+537114829:      85 10 00 00 e1 b1 fe ff call -0x14e1f
+    -> TARGET PC 537029295
+537115420:      85 10 00 00 92 af fe ff call -0x1506e
+    -> TARGET PC 537029295
+537116291:      85 10 00 00 2b ac fe ff call -0x153d5
+    -> TARGET PC 537029295
+537116300:      85 10 00 00 22 ac fe ff call -0x153de
+    -> TARGET PC 537029295
+537116469:      85 10 00 00 79 ab fe ff call -0x15487
+    -> TARGET PC 537029295
+537116482:      85 10 00 00 6c ab fe ff call -0x15494
+    -> TARGET PC 537029295
+537116490:      85 10 00 00 64 ab fe ff call -0x1549c
+    -> TARGET PC 537029295
+537116515:      85 10 00 00 4b ab fe ff call -0x154b5
+    -> TARGET PC 537029295
+537116589:      85 10 00 00 01 ab fe ff call -0x154ff
+    -> TARGET PC 537029295
+537116700:      85 10 00 00 92 aa fe ff call -0x1556e
+    -> TARGET PC 537029295
+CALLSITES: 80
+
+--- 24-BYTE ALLOCATOR: PC 536904061 ---
+537028819:      85 10 00 00 a9 18 fe ff call -0x1e757
+    -> TARGET PC 536904061
+537028837:      85 10 00 00 97 18 fe ff call -0x1e769
+    -> TARGET PC 536904061
+537028879:      85 10 00 00 6d 18 fe ff call -0x1e793
+    -> TARGET PC 536904061
+537028897:      85 10 00 00 5b 18 fe ff call -0x1e7a5
+    -> TARGET PC 536904061
+537028960:      85 10 00 00 1c 18 fe ff call -0x1e7e4
+    -> TARGET PC 536904061
+537029855:      85 10 00 00 9d 14 fe ff call -0x1eb63
+    -> TARGET PC 536904061
+537029937:      85 10 00 00 4b 14 fe ff call -0x1ebb5
+    -> TARGET PC 536904061
+537031357:      85 10 00 00 bf 0e fe ff call -0x1f141
+    -> TARGET PC 536904061
+537031496:      85 10 00 00 34 0e fe ff call -0x1f1cc
+    -> TARGET PC 536904061
+537031721:      85 10 00 00 53 0d fe ff call -0x1f2ad
+    -> TARGET PC 536904061
+537032105:      85 10 00 00 d3 0b fe ff call -0x1f42d
+    -> TARGET PC 536904061
+537032331:      85 10 00 00 f1 0a fe ff call -0x1f50f
+    -> TARGET PC 536904061
+537032660:      85 10 00 00 a8 09 fe ff call -0x1f658
+    -> TARGET PC 536904061
+537033329:      85 10 00 00 0b 07 fe ff call -0x1f8f5
+    -> TARGET PC 536904061
+537035921:      85 10 00 00 eb fc fd ff call -0x20315
+    -> TARGET PC 536904061
+537035936:      85 10 00 00 dc fc fd ff call -0x20324
+    -> TARGET PC 536904061
+537035958:      85 10 00 00 c6 fc fd ff call -0x2033a
+    -> TARGET PC 536904061
+537035977:      85 10 00 00 b3 fc fd ff call -0x2034d
+    -> TARGET PC 536904061
+537035994:      85 10 00 00 a2 fc fd ff call -0x2035e
+    -> TARGET PC 536904061
+537036012:      85 10 00 00 90 fc fd ff call -0x20370
+    -> TARGET PC 536904061
+537036036:      85 10 00 00 78 fc fd ff call -0x20388
+    -> TARGET PC 536904061
+537036054:      85 10 00 00 66 fc fd ff call -0x2039a
+    -> TARGET PC 536904061
+537036074:      85 10 00 00 52 fc fd ff call -0x203ae
+    -> TARGET PC 536904061
+537036089:      85 10 00 00 43 fc fd ff call -0x203bd
+    -> TARGET PC 536904061
+537036106:      85 10 00 00 32 fc fd ff call -0x203ce
+    -> TARGET PC 536904061
+537036122:      85 10 00 00 22 fc fd ff call -0x203de
+    -> TARGET PC 536904061
+537036139:      85 10 00 00 11 fc fd ff call -0x203ef
+    -> TARGET PC 536904061
+537036154:      85 10 00 00 02 fc fd ff call -0x203fe
+    -> TARGET PC 536904061
+537036173:      85 10 00 00 ef fb fd ff call -0x20411
+    -> TARGET PC 536904061
+537036188:      85 10 00 00 e0 fb fd ff call -0x20420
+    -> TARGET PC 536904061
+537036202:      85 10 00 00 d2 fb fd ff call -0x2042e
+    -> TARGET PC 536904061
+537036213:      85 10 00 00 c7 fb fd ff call -0x20439
+    -> TARGET PC 536904061
+537036232:      85 10 00 00 b4 fb fd ff call -0x2044c
+    -> TARGET PC 536904061
+537036245:      85 10 00 00 a7 fb fd ff call -0x20459
+    -> TARGET PC 536904061
+537036265:      85 10 00 00 93 fb fd ff call -0x2046d
+    -> TARGET PC 536904061
+537036280:      85 10 00 00 84 fb fd ff call -0x2047c
+    -> TARGET PC 536904061
+537036295:      85 10 00 00 75 fb fd ff call -0x2048b
+    -> TARGET PC 536904061
+537036307:      85 10 00 00 69 fb fd ff call -0x20497
+    -> TARGET PC 536904061
+537036317:      85 10 00 00 5f fb fd ff call -0x204a1
+    -> TARGET PC 536904061
+537036331:      85 10 00 00 51 fb fd ff call -0x204af
+    -> TARGET PC 536904061
+537036349:      85 10 00 00 3f fb fd ff call -0x204c1
+    -> TARGET PC 536904061
+537036360:      85 10 00 00 34 fb fd ff call -0x204cc
+    -> TARGET PC 536904061
+537036373:      85 10 00 00 27 fb fd ff call -0x204d9
+    -> TARGET PC 536904061
+537036386:      85 10 00 00 1a fb fd ff call -0x204e6
+    -> TARGET PC 536904061
+537036401:      85 10 00 00 0b fb fd ff call -0x204f5
+    -> TARGET PC 536904061
+537036415:      85 10 00 00 fd fa fd ff call -0x20503
+    -> TARGET PC 536904061
+537036431:      85 10 00 00 ed fa fd ff call -0x20513
+    -> TARGET PC 536904061
+537036445:      85 10 00 00 df fa fd ff call -0x20521
+    -> TARGET PC 536904061
+537036462:      85 10 00 00 ce fa fd ff call -0x20532
+    -> TARGET PC 536904061
+537036476:      85 10 00 00 c0 fa fd ff call -0x20540
+    -> TARGET PC 536904061
+537036485:      85 10 00 00 b7 fa fd ff call -0x20549
+    -> TARGET PC 536904061
+537036498:      85 10 00 00 aa fa fd ff call -0x20556
+    -> TARGET PC 536904061
+537036517:      85 10 00 00 97 fa fd ff call -0x20569
+    -> TARGET PC 536904061
+537036529:      85 10 00 00 8b fa fd ff call -0x20575
+    -> TARGET PC 536904061
+537036545:      85 10 00 00 7b fa fd ff call -0x20585
+    -> TARGET PC 536904061
+537036562:      85 10 00 00 6a fa fd ff call -0x20596
+    -> TARGET PC 536904061
+537036574:      85 10 00 00 5e fa fd ff call -0x205a2
+    -> TARGET PC 536904061
+537036587:      85 10 00 00 51 fa fd ff call -0x205af
+    -> TARGET PC 536904061
+537036601:      85 10 00 00 43 fa fd ff call -0x205bd
+    -> TARGET PC 536904061
+537036614:      85 10 00 00 36 fa fd ff call -0x205ca
+    -> TARGET PC 536904061
+537036631:      85 10 00 00 25 fa fd ff call -0x205db
+    -> TARGET PC 536904061
+537036648:      85 10 00 00 14 fa fd ff call -0x205ec
+    -> TARGET PC 536904061
+537036667:      85 10 00 00 01 fa fd ff call -0x205ff
+    -> TARGET PC 536904061
+537036680:      85 10 00 00 f4 f9 fd ff call -0x2060c
+    -> TARGET PC 536904061
+537036694:      85 10 00 00 e6 f9 fd ff call -0x2061a
+    -> TARGET PC 536904061
+537036706:      85 10 00 00 da f9 fd ff call -0x20626
+    -> TARGET PC 536904061
+537036723:      85 10 00 00 c9 f9 fd ff call -0x20637
+    -> TARGET PC 536904061
+537036739:      85 10 00 00 b9 f9 fd ff call -0x20647
+    -> TARGET PC 536904061
+537036756:      85 10 00 00 a8 f9 fd ff call -0x20658
+    -> TARGET PC 536904061
+537036772:      85 10 00 00 98 f9 fd ff call -0x20668
+    -> TARGET PC 536904061
+537036789:      85 10 00 00 87 f9 fd ff call -0x20679
+    -> TARGET PC 536904061
+537036805:      85 10 00 00 77 f9 fd ff call -0x20689
+    -> TARGET PC 536904061
+537036820:      85 10 00 00 68 f9 fd ff call -0x20698
+    -> TARGET PC 536904061
+537036834:      85 10 00 00 5a f9 fd ff call -0x206a6
+    -> TARGET PC 536904061
+537036851:      85 10 00 00 49 f9 fd ff call -0x206b7
+    -> TARGET PC 536904061
+537036864:      85 10 00 00 3c f9 fd ff call -0x206c4
+    -> TARGET PC 536904061
+537036883:      85 10 00 00 29 f9 fd ff call -0x206d7
+    -> TARGET PC 536904061
+537036895:      85 10 00 00 1d f9 fd ff call -0x206e3
+    -> TARGET PC 536904061
+537036910:      85 10 00 00 0e f9 fd ff call -0x206f2
+    -> TARGET PC 536904061
+537036921:      85 10 00 00 03 f9 fd ff call -0x206fd
+    -> TARGET PC 536904061
+537036939:      85 10 00 00 f1 f8 fd ff call -0x2070f
+    -> TARGET PC 536904061
+537036957:      85 10 00 00 df f8 fd ff call -0x20721
+    -> TARGET PC 536904061
+537036973:      85 10 00 00 cf f8 fd ff call -0x20731
+    -> TARGET PC 536904061
+537036983:      85 10 00 00 c5 f8 fd ff call -0x2073b
+    -> TARGET PC 536904061
+537036991:      85 10 00 00 bd f8 fd ff call -0x20743
+    -> TARGET PC 536904061
+537037002:      85 10 00 00 b2 f8 fd ff call -0x2074e
+    -> TARGET PC 536904061
+537037021:      85 10 00 00 9f f8 fd ff call -0x20761
+    -> TARGET PC 536904061
+537037036:      85 10 00 00 90 f8 fd ff call -0x20770
+    -> TARGET PC 536904061
+537037047:      85 10 00 00 85 f8 fd ff call -0x2077b
+    -> TARGET PC 536904061
+537037063:      85 10 00 00 75 f8 fd ff call -0x2078b
+    -> TARGET PC 536904061
+537037075:      85 10 00 00 69 f8 fd ff call -0x20797
+    -> TARGET PC 536904061
+537037087:      85 10 00 00 5d f8 fd ff call -0x207a3
+    -> TARGET PC 536904061
+537037100:      85 10 00 00 50 f8 fd ff call -0x207b0
+    -> TARGET PC 536904061
+537037113:      85 10 00 00 43 f8 fd ff call -0x207bd
+    -> TARGET PC 536904061
+537037129:      85 10 00 00 33 f8 fd ff call -0x207cd
+    -> TARGET PC 536904061
+537037145:      85 10 00 00 23 f8 fd ff call -0x207dd
+    -> TARGET PC 536904061
+537037161:      85 10 00 00 13 f8 fd ff call -0x207ed
+    -> TARGET PC 536904061
+537037173:      85 10 00 00 07 f8 fd ff call -0x207f9
+    -> TARGET PC 536904061
+537037191:      85 10 00 00 f5 f7 fd ff call -0x2080b
+    -> TARGET PC 536904061
+537037204:      85 10 00 00 e8 f7 fd ff call -0x20818
+    -> TARGET PC 536904061
+537037212:      85 10 00 00 e0 f7 fd ff call -0x20820
+    -> TARGET PC 536904061
+537037224:      85 10 00 00 d4 f7 fd ff call -0x2082c
+    -> TARGET PC 536904061
+537037237:      85 10 00 00 c7 f7 fd ff call -0x20839
+    -> TARGET PC 536904061
+537037252:      85 10 00 00 b8 f7 fd ff call -0x20848
+    -> TARGET PC 536904061
+537037267:      85 10 00 00 a9 f7 fd ff call -0x20857
+    -> TARGET PC 536904061
+537037279:      85 10 00 00 9d f7 fd ff call -0x20863
+    -> TARGET PC 536904061
+537037293:      85 10 00 00 8f f7 fd ff call -0x20871
+    -> TARGET PC 536904061
+537037302:      85 10 00 00 86 f7 fd ff call -0x2087a
+    -> TARGET PC 536904061
+537037314:      85 10 00 00 7a f7 fd ff call -0x20886
+    -> TARGET PC 536904061
+537037325:      85 10 00 00 6f f7 fd ff call -0x20891
+    -> TARGET PC 536904061
+537037338:      85 10 00 00 62 f7 fd ff call -0x2089e
+    -> TARGET PC 536904061
+537037351:      85 10 00 00 55 f7 fd ff call -0x208ab
+    -> TARGET PC 536904061
+537037369:      85 10 00 00 43 f7 fd ff call -0x208bd
+    -> TARGET PC 536904061
+537037382:      85 10 00 00 36 f7 fd ff call -0x208ca
+    -> TARGET PC 536904061
+537037397:      85 10 00 00 27 f7 fd ff call -0x208d9
+    -> TARGET PC 536904061
+537037410:      85 10 00 00 1a f7 fd ff call -0x208e6
+    -> TARGET PC 536904061
+537037423:      85 10 00 00 0d f7 fd ff call -0x208f3
+    -> TARGET PC 536904061
+537037437:      85 10 00 00 ff f6 fd ff call -0x20901
+    -> TARGET PC 536904061
+537037449:      85 10 00 00 f3 f6 fd ff call -0x2090d
+    -> TARGET PC 536904061
+537037462:      85 10 00 00 e6 f6 fd ff call -0x2091a
+    -> TARGET PC 536904061
+537037481:      85 10 00 00 d3 f6 fd ff call -0x2092d
+    -> TARGET PC 536904061
+537037492:      85 10 00 00 c8 f6 fd ff call -0x20938
+    -> TARGET PC 536904061
+537037508:      85 10 00 00 b8 f6 fd ff call -0x20948
+    -> TARGET PC 536904061
+537037523:      85 10 00 00 a9 f6 fd ff call -0x20957
+    -> TARGET PC 536904061
+537037538:      85 10 00 00 9a f6 fd ff call -0x20966
+    -> TARGET PC 536904061
+537037549:      85 10 00 00 8f f6 fd ff call -0x20971
+    -> TARGET PC 536904061
+537037564:      85 10 00 00 80 f6 fd ff call -0x20980
+    -> TARGET PC 536904061
+537037574:      85 10 00 00 76 f6 fd ff call -0x2098a
+    -> TARGET PC 536904061
+537037585:      85 10 00 00 6b f6 fd ff call -0x20995
+    -> TARGET PC 536904061
+537037600:      85 10 00 00 5c f6 fd ff call -0x209a4
+    -> TARGET PC 536904061
+537037612:      85 10 00 00 50 f6 fd ff call -0x209b0
+    -> TARGET PC 536904061
+537037622:      85 10 00 00 46 f6 fd ff call -0x209ba
+    -> TARGET PC 536904061
+537037640:      85 10 00 00 34 f6 fd ff call -0x209cc
+    -> TARGET PC 536904061
+537037653:      85 10 00 00 27 f6 fd ff call -0x209d9
+    -> TARGET PC 536904061
+537037668:      85 10 00 00 18 f6 fd ff call -0x209e8
+    -> TARGET PC 536904061
+537037681:      85 10 00 00 0b f6 fd ff call -0x209f5
+    -> TARGET PC 536904061
+537037699:      85 10 00 00 f9 f5 fd ff call -0x20a07
+    -> TARGET PC 536904061
+537037714:      85 10 00 00 ea f5 fd ff call -0x20a16
+    -> TARGET PC 536904061
+537037727:      85 10 00 00 dd f5 fd ff call -0x20a23
+    -> TARGET PC 536904061
+537037739:      85 10 00 00 d1 f5 fd ff call -0x20a2f
+    -> TARGET PC 536904061
+537037754:      85 10 00 00 c2 f5 fd ff call -0x20a3e
+    -> TARGET PC 536904061
+537037772:      85 10 00 00 b0 f5 fd ff call -0x20a50
+    -> TARGET PC 536904061
+537037793:      85 10 00 00 9b f5 fd ff call -0x20a65
+    -> TARGET PC 536904061
+537037805:      85 10 00 00 8f f5 fd ff call -0x20a71
+    -> TARGET PC 536904061
+537037818:      85 10 00 00 82 f5 fd ff call -0x20a7e
+    -> TARGET PC 536904061
+537037832:      85 10 00 00 74 f5 fd ff call -0x20a8c
+    -> TARGET PC 536904061
+537037847:      85 10 00 00 65 f5 fd ff call -0x20a9b
+    -> TARGET PC 536904061
+537037862:      85 10 00 00 56 f5 fd ff call -0x20aaa
+    -> TARGET PC 536904061
+537037878:      85 10 00 00 46 f5 fd ff call -0x20aba
+    -> TARGET PC 536904061
+537037897:      85 10 00 00 33 f5 fd ff call -0x20acd
+    -> TARGET PC 536904061
+537037912:      85 10 00 00 24 f5 fd ff call -0x20adc
+    -> TARGET PC 536904061
+537037925:      85 10 00 00 17 f5 fd ff call -0x20ae9
+    -> TARGET PC 536904061
+537037941:      85 10 00 00 07 f5 fd ff call -0x20af9
+    -> TARGET PC 536904061
+537037957:      85 10 00 00 f7 f4 fd ff call -0x20b09
+    -> TARGET PC 536904061
+537037971:      85 10 00 00 e9 f4 fd ff call -0x20b17
+    -> TARGET PC 536904061
+537037987:      85 10 00 00 d9 f4 fd ff call -0x20b27
+    -> TARGET PC 536904061
+537038000:      85 10 00 00 cc f4 fd ff call -0x20b34
+    -> TARGET PC 536904061
+537038010:      85 10 00 00 c2 f4 fd ff call -0x20b3e
+    -> TARGET PC 536904061
+537038026:      85 10 00 00 b2 f4 fd ff call -0x20b4e
+    -> TARGET PC 536904061
+537038042:      85 10 00 00 a2 f4 fd ff call -0x20b5e
+    -> TARGET PC 536904061
+537042411:      85 10 00 00 91 e3 fd ff call -0x21c6f
+    -> TARGET PC 536904061
+537042605:      85 10 00 00 cf e2 fd ff call -0x21d31
+    -> TARGET PC 536904061
+537049597:      85 10 00 00 7f c7 fd ff call -0x23881
+    -> TARGET PC 536904061
+537049659:      85 10 00 00 41 c7 fd ff call -0x238bf
+    -> TARGET PC 536904061
+537051897:      85 10 00 00 83 be fd ff call -0x2417d
+    -> TARGET PC 536904061
+537053580:      85 10 00 00 f0 b7 fd ff call -0x24810
+    -> TARGET PC 536904061
+537062412:      85 10 00 00 70 95 fd ff call -0x26a90
+    -> TARGET PC 536904061
+537062464:      85 10 00 00 3c 95 fd ff call -0x26ac4
+    -> TARGET PC 536904061
+537063289:      85 10 00 00 03 92 fd ff call -0x26dfd
+    -> TARGET PC 536904061
+537070346:      85 10 00 00 72 76 fd ff call -0x2898e
+    -> TARGET PC 536904061
+537070480:      85 10 00 00 ec 75 fd ff call -0x28a14
+    -> TARGET PC 536904061
+537081460:      85 10 00 00 08 4b fd ff call -0x2b4f8
+    -> TARGET PC 536904061
+537081518:      85 10 00 00 ce 4a fd ff call -0x2b532
+    -> TARGET PC 536904061
+537098533:      85 10 00 00 57 08 fd ff call -0x2f7a9
+    -> TARGET PC 536904061
+537098638:      85 10 00 00 ee 07 fd ff call -0x2f812
+    -> TARGET PC 536904061
+537112695:      85 10 00 00 05 d1 fc ff call -0x32efb
+    -> TARGET PC 536904061
+537112713:      85 10 00 00 f3 d0 fc ff call -0x32f0d
+    -> TARGET PC 536904061
+537113785:      85 10 00 00 c3 cc fc ff call -0x3333d
+    -> TARGET PC 536904061
+537113795:      85 10 00 00 b9 cc fc ff call -0x33347
+    -> TARGET PC 536904061
+537114611:      85 10 00 00 89 c9 fc ff call -0x33677
+    -> TARGET PC 536904061
+537114865:      85 10 00 00 8b c8 fc ff call -0x33775
+    -> TARGET PC 536904061
+537114941:      85 10 00 00 3f c8 fc ff call -0x337c1
+    -> TARGET PC 536904061
+537115835:      85 10 00 00 c1 c4 fc ff call -0x33b3f
+    -> TARGET PC 536904061
+537117432:      85 10 00 00 84 be fc ff call -0x3417c
+    -> TARGET PC 536904061
+537119287:      85 10 00 00 45 b7 fc ff call -0x348bb
+    -> TARGET PC 536904061
+537119520:      85 10 00 00 5c b6 fc ff call -0x349a4
+    -> TARGET PC 536904061
+537120403:      85 10 00 00 e9 b2 fc ff call -0x34d17
+    -> TARGET PC 536904061
+537121204:      85 10 00 00 c8 af fc ff call -0x35038
+    -> TARGET PC 536904061
+537121457:      85 10 00 00 cb ae fc ff call -0x35135
+    -> TARGET PC 536904061
+537122757:      85 10 00 00 b7 a9 fc ff call -0x35649
+    -> TARGET PC 536904061
+537122802:      85 10 00 00 8a a9 fc ff call -0x35676
+    -> TARGET PC 536904061
+537122818:      85 10 00 00 7a a9 fc ff call -0x35686
+    -> TARGET PC 536904061
+537122831:      85 10 00 00 6d a9 fc ff call -0x35693
+    -> TARGET PC 536904061
+537123006:      85 10 00 00 be a8 fc ff call -0x35742
+    -> TARGET PC 536904061
+537123036:      85 10 00 00 a0 a8 fc ff call -0x35760
+    -> TARGET PC 536904061
+537123808:      85 10 00 00 9c a5 fc ff call -0x35a64
+    -> TARGET PC 536904061
+537125874:      85 10 00 00 8a 9d fc ff call -0x36276
+    -> TARGET PC 536904061
+537125891:      85 10 00 00 79 9d fc ff call -0x36287
+    -> TARGET PC 536904061
+537125913:      85 10 00 00 63 9d fc ff call -0x3629d
+    -> TARGET PC 536904061
+537125932:      85 10 00 00 50 9d fc ff call -0x362b0
+    -> TARGET PC 536904061
+537125947:      85 10 00 00 41 9d fc ff call -0x362bf
+    -> TARGET PC 536904061
+537125966:      85 10 00 00 2e 9d fc ff call -0x362d2
+    -> TARGET PC 536904061
+537125980:      85 10 00 00 20 9d fc ff call -0x362e0
+    -> TARGET PC 536904061
+537126001:      85 10 00 00 0b 9d fc ff call -0x362f5
+    -> TARGET PC 536904061
+537126016:      85 10 00 00 fc 9c fc ff call -0x36304
+    -> TARGET PC 536904061
+537126034:      85 10 00 00 ea 9c fc ff call -0x36316
+    -> TARGET PC 536904061
+537126054:      85 10 00 00 d6 9c fc ff call -0x3632a
+    -> TARGET PC 536904061
+537126070:      85 10 00 00 c6 9c fc ff call -0x3633a
+    -> TARGET PC 536904061
+537126086:      85 10 00 00 b6 9c fc ff call -0x3634a
+    -> TARGET PC 536904061
+537126106:      85 10 00 00 a2 9c fc ff call -0x3635e
+    -> TARGET PC 536904061
+537126124:      85 10 00 00 90 9c fc ff call -0x36370
+    -> TARGET PC 536904061
+537126147:      85 10 00 00 79 9c fc ff call -0x36387
+    -> TARGET PC 536904061
+537126163:      85 10 00 00 69 9c fc ff call -0x36397
+    -> TARGET PC 536904061
+537126182:      85 10 00 00 56 9c fc ff call -0x363aa
+    -> TARGET PC 536904061
+537126195:      85 10 00 00 49 9c fc ff call -0x363b7
+    -> TARGET PC 536904061
+537126213:      85 10 00 00 37 9c fc ff call -0x363c9
+    -> TARGET PC 536904061
+537126226:      85 10 00 00 2a 9c fc ff call -0x363d6
+    -> TARGET PC 536904061
+537126242:      85 10 00 00 1a 9c fc ff call -0x363e6
+    -> TARGET PC 536904061
+537126254:      85 10 00 00 0e 9c fc ff call -0x363f2
+    -> TARGET PC 536904061
+537126268:      85 10 00 00 00 9c fc ff call -0x36400
+    -> TARGET PC 536904061
+537126286:      85 10 00 00 ee 9b fc ff call -0x36412
+    -> TARGET PC 536904061
+537126299:      85 10 00 00 e1 9b fc ff call -0x3641f
+    -> TARGET PC 536904061
+537126309:      85 10 00 00 d7 9b fc ff call -0x36429
+    -> TARGET PC 536904061
+537126319:      85 10 00 00 cd 9b fc ff call -0x36433
+    -> TARGET PC 536904061
+537126334:      85 10 00 00 be 9b fc ff call -0x36442
+    -> TARGET PC 536904061
+537126353:      85 10 00 00 ab 9b fc ff call -0x36455
+    -> TARGET PC 536904061
+537126369:      85 10 00 00 9b 9b fc ff call -0x36465
+    -> TARGET PC 536904061
+537126385:      85 10 00 00 8b 9b fc ff call -0x36475
+    -> TARGET PC 536904061
+537126398:      85 10 00 00 7e 9b fc ff call -0x36482
+    -> TARGET PC 536904061
+537126413:      85 10 00 00 6f 9b fc ff call -0x36491
+    -> TARGET PC 536904061
+537126425:      85 10 00 00 63 9b fc ff call -0x3649d
+    -> TARGET PC 536904061
+537126438:      85 10 00 00 56 9b fc ff call -0x364aa
+    -> TARGET PC 536904061
+537126454:      85 10 00 00 46 9b fc ff call -0x364ba
+    -> TARGET PC 536904061
+537126469:      85 10 00 00 37 9b fc ff call -0x364c9
+    -> TARGET PC 536904061
+537126487:      85 10 00 00 25 9b fc ff call -0x364db
+    -> TARGET PC 536904061
+537126502:      85 10 00 00 16 9b fc ff call -0x364ea
+    -> TARGET PC 536904061
+537126518:      85 10 00 00 06 9b fc ff call -0x364fa
+    -> TARGET PC 536904061
+537126533:      85 10 00 00 f7 9a fc ff call -0x36509
+    -> TARGET PC 536904061
+537126549:      85 10 00 00 e7 9a fc ff call -0x36519
+    -> TARGET PC 536904061
+537126566:      85 10 00 00 d6 9a fc ff call -0x3652a
+    -> TARGET PC 536904061
+537126582:      85 10 00 00 c6 9a fc ff call -0x3653a
+    -> TARGET PC 536904061
+537126600:      85 10 00 00 b4 9a fc ff call -0x3654c
+    -> TARGET PC 536904061
+537126619:      85 10 00 00 a1 9a fc ff call -0x3655f
+    -> TARGET PC 536904061
+537126637:      85 10 00 00 8f 9a fc ff call -0x36571
+    -> TARGET PC 536904061
+537126652:      85 10 00 00 80 9a fc ff call -0x36580
+    -> TARGET PC 536904061
+537126761:      85 10 00 00 13 9a fc ff call -0x365ed
+    -> TARGET PC 536904061
+537127153:      85 10 00 00 8b 98 fc ff call -0x36775
+    -> TARGET PC 536904061
+537127300:      85 10 00 00 f8 97 fc ff call -0x36808
+    -> TARGET PC 536904061
+537127789:      85 10 00 00 0f 96 fc ff call -0x369f1
+    -> TARGET PC 536904061
+537127867:      85 10 00 00 c1 95 fc ff call -0x36a3f
+    -> TARGET PC 536904061
+537127939:      85 10 00 00 79 95 fc ff call -0x36a87
+    -> TARGET PC 536904061
+537129324:      85 10 00 00 10 90 fc ff call -0x36ff0
+    -> TARGET PC 536904061
+537129336:      85 10 00 00 04 90 fc ff call -0x36ffc
+    -> TARGET PC 536904061
+537129350:      85 10 00 00 f6 8f fc ff call -0x3700a
+    -> TARGET PC 536904061
+537129365:      85 10 00 00 e7 8f fc ff call -0x37019
+    -> TARGET PC 536904061
+537129379:      85 10 00 00 d9 8f fc ff call -0x37027
+    -> TARGET PC 536904061
+537129390:      85 10 00 00 ce 8f fc ff call -0x37032
+    -> TARGET PC 536904061
+537129405:      85 10 00 00 bf 8f fc ff call -0x37041
+    -> TARGET PC 536904061
+537129415:      85 10 00 00 b5 8f fc ff call -0x3704b
+    -> TARGET PC 536904061
+537129428:      85 10 00 00 a8 8f fc ff call -0x37058
+    -> TARGET PC 536904061
+537129444:      85 10 00 00 98 8f fc ff call -0x37068
+    -> TARGET PC 536904061
+537129457:      85 10 00 00 8b 8f fc ff call -0x37075
+    -> TARGET PC 536904061
+537129469:      85 10 00 00 7f 8f fc ff call -0x37081
+    -> TARGET PC 536904061
+537129481:      85 10 00 00 73 8f fc ff call -0x3708d
+    -> TARGET PC 536904061
+537129662:      85 10 00 00 be 8e fc ff call -0x37142
+    -> TARGET PC 536904061
+537131145:      85 10 00 00 f3 88 fc ff call -0x3770d
+    -> TARGET PC 536904061
+537131235:      85 10 00 00 99 88 fc ff call -0x37767
+    -> TARGET PC 536904061
+537131771:      85 10 00 00 81 86 fc ff call -0x3797f
+    -> TARGET PC 536904061
+537131962:      85 10 00 00 c2 85 fc ff call -0x37a3e
+    -> TARGET PC 536904061
+537132104:      85 10 00 00 34 85 fc ff call -0x37acc
+    -> TARGET PC 536904061
+537132850:      85 10 00 00 4a 82 fc ff call -0x37db6
+    -> TARGET PC 536904061
+537133615:      85 10 00 00 4d 7f fc ff call -0x380b3
+    -> TARGET PC 536904061
+537133633:      85 10 00 00 3b 7f fc ff call -0x380c5
+    -> TARGET PC 536904061
+537133648:      85 10 00 00 2c 7f fc ff call -0x380d4
+    -> TARGET PC 536904061
+537133665:      85 10 00 00 1b 7f fc ff call -0x380e5
+    -> TARGET PC 536904061
+537133681:      85 10 00 00 0b 7f fc ff call -0x380f5
+    -> TARGET PC 536904061
+537133697:      85 10 00 00 fb 7e fc ff call -0x38105
+    -> TARGET PC 536904061
+537133716:      85 10 00 00 e8 7e fc ff call -0x38118
+    -> TARGET PC 536904061
+537133731:      85 10 00 00 d9 7e fc ff call -0x38127
+    -> TARGET PC 536904061
+537133743:      85 10 00 00 cd 7e fc ff call -0x38133
+    -> TARGET PC 536904061
+537133753:      85 10 00 00 c3 7e fc ff call -0x3813d
+    -> TARGET PC 536904061
+537133771:      85 10 00 00 b1 7e fc ff call -0x3814f
+    -> TARGET PC 536904061
+537133783:      85 10 00 00 a5 7e fc ff call -0x3815b
+    -> TARGET PC 536904061
+537133798:      85 10 00 00 96 7e fc ff call -0x3816a
+    -> TARGET PC 536904061
+537133813:      85 10 00 00 87 7e fc ff call -0x38179
+    -> TARGET PC 536904061
+537133830:      85 10 00 00 76 7e fc ff call -0x3818a
+    -> TARGET PC 536904061
+537133842:      85 10 00 00 6a 7e fc ff call -0x38196
+    -> TARGET PC 536904061
+537133856:      85 10 00 00 5c 7e fc ff call -0x381a4
+    -> TARGET PC 536904061
+537133867:      85 10 00 00 51 7e fc ff call -0x381af
+    -> TARGET PC 536904061
+537133880:      85 10 00 00 44 7e fc ff call -0x381bc
+    -> TARGET PC 536904061
+537133891:      85 10 00 00 39 7e fc ff call -0x381c7
+    -> TARGET PC 536904061
+537133907:      85 10 00 00 29 7e fc ff call -0x381d7
+    -> TARGET PC 536904061
+537133924:      85 10 00 00 18 7e fc ff call -0x381e8
+    -> TARGET PC 536904061
+537133937:      85 10 00 00 0b 7e fc ff call -0x381f5
+    -> TARGET PC 536904061
+537133951:      85 10 00 00 fd 7d fc ff call -0x38203
+    -> TARGET PC 536904061
+537133961:      85 10 00 00 f3 7d fc ff call -0x3820d
+    -> TARGET PC 536904061
+537133971:      85 10 00 00 e9 7d fc ff call -0x38217
+    -> TARGET PC 536904061
+537133987:      85 10 00 00 d9 7d fc ff call -0x38227
+    -> TARGET PC 536904061
+537134001:      85 10 00 00 cb 7d fc ff call -0x38235
+    -> TARGET PC 536904061
+537134012:      85 10 00 00 c0 7d fc ff call -0x38240
+    -> TARGET PC 536904061
+537134028:      85 10 00 00 b0 7d fc ff call -0x38250
+    -> TARGET PC 536904061
+537134039:      85 10 00 00 a5 7d fc ff call -0x3825b
+    -> TARGET PC 536904061
+537134050:      85 10 00 00 9a 7d fc ff call -0x38266
+    -> TARGET PC 536904061
+537134061:      85 10 00 00 8f 7d fc ff call -0x38271
+    -> TARGET PC 536904061
+537134072:      85 10 00 00 84 7d fc ff call -0x3827c
+    -> TARGET PC 536904061
+537134082:      85 10 00 00 7a 7d fc ff call -0x38286
+    -> TARGET PC 536904061
+537134225:      85 10 00 00 eb 7c fc ff call -0x38315
+    -> TARGET PC 536904061
+537136247:      85 10 00 00 05 75 fc ff call -0x38afb
+    -> TARGET PC 536904061
+537136775:      85 10 00 00 f5 72 fc ff call -0x38d0b
+    -> TARGET PC 536904061
+537136790:      85 10 00 00 e6 72 fc ff call -0x38d1a
+    -> TARGET PC 536904061
+537136809:      85 10 00 00 d3 72 fc ff call -0x38d2d
+    -> TARGET PC 536904061
+537136828:      85 10 00 00 c0 72 fc ff call -0x38d40
+    -> TARGET PC 536904061
+537136849:      85 10 00 00 ab 72 fc ff call -0x38d55
+    -> TARGET PC 536904061
+537136864:      85 10 00 00 9c 72 fc ff call -0x38d64
+    -> TARGET PC 536904061
+537136882:      85 10 00 00 8a 72 fc ff call -0x38d76
+    -> TARGET PC 536904061
+537136897:      85 10 00 00 7b 72 fc ff call -0x38d85
+    -> TARGET PC 536904061
+537136916:      85 10 00 00 68 72 fc ff call -0x38d98
+    -> TARGET PC 536904061
+537136935:      85 10 00 00 55 72 fc ff call -0x38dab
+    -> TARGET PC 536904061
+537136955:      85 10 00 00 41 72 fc ff call -0x38dbf
+    -> TARGET PC 536904061
+537136969:      85 10 00 00 33 72 fc ff call -0x38dcd
+    -> TARGET PC 536904061
+537136983:      85 10 00 00 25 72 fc ff call -0x38ddb
+    -> TARGET PC 536904061
+537137002:      85 10 00 00 12 72 fc ff call -0x38dee
+    -> TARGET PC 536904061
+537137018:      85 10 00 00 02 72 fc ff call -0x38dfe
+    -> TARGET PC 536904061
+537137035:      85 10 00 00 f1 71 fc ff call -0x38e0f
+    -> TARGET PC 536904061
+537137050:      85 10 00 00 e2 71 fc ff call -0x38e1e
+    -> TARGET PC 536904061
+537137066:      85 10 00 00 d2 71 fc ff call -0x38e2e
+    -> TARGET PC 536904061
+537137085:      85 10 00 00 bf 71 fc ff call -0x38e41
+    -> TARGET PC 536904061
+537137100:      85 10 00 00 b0 71 fc ff call -0x38e50
+    -> TARGET PC 536904061
+537137121:      85 10 00 00 9b 71 fc ff call -0x38e65
+    -> TARGET PC 536904061
+537137134:      85 10 00 00 8e 71 fc ff call -0x38e72
+    -> TARGET PC 536904061
+537137149:      85 10 00 00 7f 71 fc ff call -0x38e81
+    -> TARGET PC 536904061
+537137162:      85 10 00 00 72 71 fc ff call -0x38e8e
+    -> TARGET PC 536904061
+537137178:      85 10 00 00 62 71 fc ff call -0x38e9e
+    -> TARGET PC 536904061
+537137189:      85 10 00 00 57 71 fc ff call -0x38ea9
+    -> TARGET PC 536904061
+537137207:      85 10 00 00 45 71 fc ff call -0x38ebb
+    -> TARGET PC 536904061
+537137217:      85 10 00 00 3b 71 fc ff call -0x38ec5
+    -> TARGET PC 536904061
+537137233:      85 10 00 00 2b 71 fc ff call -0x38ed5
+    -> TARGET PC 536904061
+537137248:      85 10 00 00 1c 71 fc ff call -0x38ee4
+    -> TARGET PC 536904061
+537137261:      85 10 00 00 0f 71 fc ff call -0x38ef1
+    -> TARGET PC 536904061
+537137273:      85 10 00 00 03 71 fc ff call -0x38efd
+    -> TARGET PC 536904061
+537137290:      85 10 00 00 f2 70 fc ff call -0x38f0e
+    -> TARGET PC 536904061
+537137307:      85 10 00 00 e1 70 fc ff call -0x38f1f
+    -> TARGET PC 536904061
+537137322:      85 10 00 00 d2 70 fc ff call -0x38f2e
+    -> TARGET PC 536904061
+537137334:      85 10 00 00 c6 70 fc ff call -0x38f3a
+    -> TARGET PC 536904061
+537137349:      85 10 00 00 b7 70 fc ff call -0x38f49
+    -> TARGET PC 536904061
+537137363:      85 10 00 00 a9 70 fc ff call -0x38f57
+    -> TARGET PC 536904061
+537137374:      85 10 00 00 9e 70 fc ff call -0x38f62
+    -> TARGET PC 536904061
+537137389:      85 10 00 00 8f 70 fc ff call -0x38f71
+    -> TARGET PC 536904061
+537137407:      85 10 00 00 7d 70 fc ff call -0x38f83
+    -> TARGET PC 536904061
+537137424:      85 10 00 00 6c 70 fc ff call -0x38f94
+    -> TARGET PC 536904061
+537137435:      85 10 00 00 61 70 fc ff call -0x38f9f
+    -> TARGET PC 536904061
+537137449:      85 10 00 00 53 70 fc ff call -0x38fad
+    -> TARGET PC 536904061
+537137466:      85 10 00 00 42 70 fc ff call -0x38fbe
+    -> TARGET PC 536904061
+537137478:      85 10 00 00 36 70 fc ff call -0x38fca
+    -> TARGET PC 536904061
+537137493:      85 10 00 00 27 70 fc ff call -0x38fd9
+    -> TARGET PC 536904061
+537137502:      85 10 00 00 1e 70 fc ff call -0x38fe2
+    -> TARGET PC 536904061
+537137519:      85 10 00 00 0d 70 fc ff call -0x38ff3
+    -> TARGET PC 536904061
+537137536:      85 10 00 00 fc 6f fc ff call -0x39004
+    -> TARGET PC 536904061
+537137554:      85 10 00 00 ea 6f fc ff call -0x39016
+    -> TARGET PC 536904061
+537137568:      85 10 00 00 dc 6f fc ff call -0x39024
+    -> TARGET PC 536904061
+537137585:      85 10 00 00 cb 6f fc ff call -0x39035
+    -> TARGET PC 536904061
+537137597:      85 10 00 00 bf 6f fc ff call -0x39041
+    -> TARGET PC 536904061
+537137614:      85 10 00 00 ae 6f fc ff call -0x39052
+    -> TARGET PC 536904061
+537137626:      85 10 00 00 a2 6f fc ff call -0x3905e
+    -> TARGET PC 536904061
+537137641:      85 10 00 00 93 6f fc ff call -0x3906d
+    -> TARGET PC 536904061
+537137656:      85 10 00 00 84 6f fc ff call -0x3907c
+    -> TARGET PC 536904061
+537137671:      85 10 00 00 75 6f fc ff call -0x3908b
+    -> TARGET PC 536904061
+537137688:      85 10 00 00 64 6f fc ff call -0x3909c
+    -> TARGET PC 536904061
+537137699:      85 10 00 00 59 6f fc ff call -0x390a7
+    -> TARGET PC 536904061
+537137711:      85 10 00 00 4d 6f fc ff call -0x390b3
+    -> TARGET PC 536904061
+537137729:      85 10 00 00 3b 6f fc ff call -0x390c5
+    -> TARGET PC 536904061
+537137744:      85 10 00 00 2c 6f fc ff call -0x390d4
+    -> TARGET PC 536904061
+537137758:      85 10 00 00 1e 6f fc ff call -0x390e2
+    -> TARGET PC 536904061
+537137778:      85 10 00 00 0a 6f fc ff call -0x390f6
+    -> TARGET PC 536904061
+537137797:      85 10 00 00 f7 6e fc ff call -0x39109
+    -> TARGET PC 536904061
+537137813:      85 10 00 00 e7 6e fc ff call -0x39119
+    -> TARGET PC 536904061
+537137827:      85 10 00 00 d9 6e fc ff call -0x39127
+    -> TARGET PC 536904061
+537137844:      85 10 00 00 c8 6e fc ff call -0x39138
+    -> TARGET PC 536904061
+537137858:      85 10 00 00 ba 6e fc ff call -0x39146
+    -> TARGET PC 536904061
+537137871:      85 10 00 00 ad 6e fc ff call -0x39153
+    -> TARGET PC 536904061
+537137891:      85 10 00 00 99 6e fc ff call -0x39167
+    -> TARGET PC 536904061
+537137902:      85 10 00 00 8e 6e fc ff call -0x39172
+    -> TARGET PC 536904061
+537137912:      85 10 00 00 84 6e fc ff call -0x3917c
+    -> TARGET PC 536904061
+537137925:      85 10 00 00 77 6e fc ff call -0x39189
+    -> TARGET PC 536904061
+537137939:      85 10 00 00 69 6e fc ff call -0x39197
+    -> TARGET PC 536904061
+537137955:      85 10 00 00 59 6e fc ff call -0x391a7
+    -> TARGET PC 536904061
+537137974:      85 10 00 00 46 6e fc ff call -0x391ba
+    -> TARGET PC 536904061
+537137987:      85 10 00 00 39 6e fc ff call -0x391c7
+    -> TARGET PC 536904061
+537138007:      85 10 00 00 25 6e fc ff call -0x391db
+    -> TARGET PC 536904061
+537138017:      85 10 00 00 1b 6e fc ff call -0x391e5
+    -> TARGET PC 536904061
+537138033:      85 10 00 00 0b 6e fc ff call -0x391f5
+    -> TARGET PC 536904061
+537138043:      85 10 00 00 01 6e fc ff call -0x391ff
+    -> TARGET PC 536904061
+537138062:      85 10 00 00 ee 6d fc ff call -0x39212
+    -> TARGET PC 536904061
+537138072:      85 10 00 00 e4 6d fc ff call -0x3921c
+    -> TARGET PC 536904061
+537138088:      85 10 00 00 d4 6d fc ff call -0x3922c
+    -> TARGET PC 536904061
+537138101:      85 10 00 00 c7 6d fc ff call -0x39239
+    -> TARGET PC 536904061
+537138114:      85 10 00 00 ba 6d fc ff call -0x39246
+    -> TARGET PC 536904061
+537138127:      85 10 00 00 ad 6d fc ff call -0x39253
+    -> TARGET PC 536904061
+537138141:      85 10 00 00 9f 6d fc ff call -0x39261
+    -> TARGET PC 536904061
+537138150:      85 10 00 00 96 6d fc ff call -0x3926a
+    -> TARGET PC 536904061
+537138161:      85 10 00 00 8b 6d fc ff call -0x39275
+    -> TARGET PC 536904061
+537138171:      85 10 00 00 81 6d fc ff call -0x3927f
+    -> TARGET PC 536904061
+537138185:      85 10 00 00 73 6d fc ff call -0x3928d
+    -> TARGET PC 536904061
+537138201:      85 10 00 00 63 6d fc ff call -0x3929d
+    -> TARGET PC 536904061
+537138214:      85 10 00 00 56 6d fc ff call -0x392aa
+    -> TARGET PC 536904061
+537138225:      85 10 00 00 4b 6d fc ff call -0x392b5
+    -> TARGET PC 536904061
+537138241:      85 10 00 00 3b 6d fc ff call -0x392c5
+    -> TARGET PC 536904061
+537138250:      85 10 00 00 32 6d fc ff call -0x392ce
+    -> TARGET PC 536904061
+537138266:      85 10 00 00 22 6d fc ff call -0x392de
+    -> TARGET PC 536904061
+537138277:      85 10 00 00 17 6d fc ff call -0x392e9
+    -> TARGET PC 536904061
+537138291:      85 10 00 00 09 6d fc ff call -0x392f7
+    -> TARGET PC 536904061
+537138304:      85 10 00 00 fc 6c fc ff call -0x39304
+    -> TARGET PC 536904061
+537138320:      85 10 00 00 ec 6c fc ff call -0x39314
+    -> TARGET PC 536904061
+537138331:      85 10 00 00 e1 6c fc ff call -0x3931f
+    -> TARGET PC 536904061
+537138347:      85 10 00 00 d1 6c fc ff call -0x3932f
+    -> TARGET PC 536904061
+537138361:      85 10 00 00 c3 6c fc ff call -0x3933d
+    -> TARGET PC 536904061
+537138377:      85 10 00 00 b3 6c fc ff call -0x3934d
+    -> TARGET PC 536904061
+537138388:      85 10 00 00 a8 6c fc ff call -0x39358
+    -> TARGET PC 536904061
+537138404:      85 10 00 00 98 6c fc ff call -0x39368
+    -> TARGET PC 536904061
+537138415:      85 10 00 00 8d 6c fc ff call -0x39373
+    -> TARGET PC 536904061
+537138431:      85 10 00 00 7d 6c fc ff call -0x39383
+    -> TARGET PC 536904061
+537138441:      85 10 00 00 73 6c fc ff call -0x3938d
+    -> TARGET PC 536904061
+537138458:      85 10 00 00 62 6c fc ff call -0x3939e
+    -> TARGET PC 536904061
+537138476:      85 10 00 00 50 6c fc ff call -0x393b0
+    -> TARGET PC 536904061
+537138489:      85 10 00 00 43 6c fc ff call -0x393bd
+    -> TARGET PC 536904061
+537138502:      85 10 00 00 36 6c fc ff call -0x393ca
+    -> TARGET PC 536904061
+537138512:      85 10 00 00 2c 6c fc ff call -0x393d4
+    -> TARGET PC 536904061
+537138523:      85 10 00 00 21 6c fc ff call -0x393df
+    -> TARGET PC 536904061
+537138539:      85 10 00 00 11 6c fc ff call -0x393ef
+    -> TARGET PC 536904061
+537138553:      85 10 00 00 03 6c fc ff call -0x393fd
+    -> TARGET PC 536904061
+537138566:      85 10 00 00 f6 6b fc ff call -0x3940a
+    -> TARGET PC 536904061
+537138577:      85 10 00 00 eb 6b fc ff call -0x39415
+    -> TARGET PC 536904061
+537138591:      85 10 00 00 dd 6b fc ff call -0x39423
+    -> TARGET PC 536904061
+537138604:      85 10 00 00 d0 6b fc ff call -0x39430
+    -> TARGET PC 536904061
+537138618:      85 10 00 00 c2 6b fc ff call -0x3943e
+    -> TARGET PC 536904061
+537138635:      85 10 00 00 b1 6b fc ff call -0x3944f
+    -> TARGET PC 536904061
+537138649:      85 10 00 00 a3 6b fc ff call -0x3945d
+    -> TARGET PC 536904061
+537138665:      85 10 00 00 93 6b fc ff call -0x3946d
+    -> TARGET PC 536904061
+537139848:      85 10 00 00 f4 66 fc ff call -0x3990c
+    -> TARGET PC 536904061
+537144106:      85 10 00 00 52 56 fc ff call -0x3a9ae
+    -> TARGET PC 536904061
+537144231:      85 10 00 00 d5 55 fc ff call -0x3aa2b
+    -> TARGET PC 536904061
+537144550:      85 10 00 00 96 54 fc ff call -0x3ab6a
+    -> TARGET PC 536904061
+537144720:      85 10 00 00 ec 53 fc ff call -0x3ac14
+    -> TARGET PC 536904061
+537144738:      85 10 00 00 da 53 fc ff call -0x3ac26
+    -> TARGET PC 536904061
+537144754:      85 10 00 00 ca 53 fc ff call -0x3ac36
+    -> TARGET PC 536904061
+537144773:      85 10 00 00 b7 53 fc ff call -0x3ac49
+    -> TARGET PC 536904061
+537144789:      85 10 00 00 a7 53 fc ff call -0x3ac59
+    -> TARGET PC 536904061
+537144807:      85 10 00 00 95 53 fc ff call -0x3ac6b
+    -> TARGET PC 536904061
+537144828:      85 10 00 00 80 53 fc ff call -0x3ac80
+    -> TARGET PC 536904061
+537144843:      85 10 00 00 71 53 fc ff call -0x3ac8f
+    -> TARGET PC 536904061
+537144855:      85 10 00 00 65 53 fc ff call -0x3ac9b
+    -> TARGET PC 536904061
+537144869:      85 10 00 00 57 53 fc ff call -0x3aca9
+    -> TARGET PC 536904061
+537144887:      85 10 00 00 45 53 fc ff call -0x3acbb
+    -> TARGET PC 536904061
+537144910:      85 10 00 00 2e 53 fc ff call -0x3acd2
+    -> TARGET PC 536904061
+537144928:      85 10 00 00 1c 53 fc ff call -0x3ace4
+    -> TARGET PC 536904061
+537144941:      85 10 00 00 0f 53 fc ff call -0x3acf1
+    -> TARGET PC 536904061
+537144959:      85 10 00 00 fd 52 fc ff call -0x3ad03
+    -> TARGET PC 536904061
+537144971:      85 10 00 00 f1 52 fc ff call -0x3ad0f
+    -> TARGET PC 536904061
+537144985:      85 10 00 00 e3 52 fc ff call -0x3ad1d
+    -> TARGET PC 536904061
+537145001:      85 10 00 00 d3 52 fc ff call -0x3ad2d
+    -> TARGET PC 536904061
+537145017:      85 10 00 00 c3 52 fc ff call -0x3ad3d
+    -> TARGET PC 536904061
+537145034:      85 10 00 00 b2 52 fc ff call -0x3ad4e
+    -> TARGET PC 536904061
+537145050:      85 10 00 00 a2 52 fc ff call -0x3ad5e
+    -> TARGET PC 536904061
+537145067:      85 10 00 00 91 52 fc ff call -0x3ad6f
+    -> TARGET PC 536904061
+537145080:      85 10 00 00 84 52 fc ff call -0x3ad7c
+    -> TARGET PC 536904061
+537145095:      85 10 00 00 75 52 fc ff call -0x3ad8b
+    -> TARGET PC 536904061
+537145113:      85 10 00 00 63 52 fc ff call -0x3ad9d
+    -> TARGET PC 536904061
+537145126:      85 10 00 00 56 52 fc ff call -0x3adaa
+    -> TARGET PC 536904061
+537145145:      85 10 00 00 43 52 fc ff call -0x3adbd
+    -> TARGET PC 536904061
+537145161:      85 10 00 00 33 52 fc ff call -0x3adcd
+    -> TARGET PC 536904061
+537145173:      85 10 00 00 27 52 fc ff call -0x3add9
+    -> TARGET PC 536904061
+537145191:      85 10 00 00 15 52 fc ff call -0x3adeb
+    -> TARGET PC 536904061
+537145203:      85 10 00 00 09 52 fc ff call -0x3adf7
+    -> TARGET PC 536904061
+537145219:      85 10 00 00 f9 51 fc ff call -0x3ae07
+    -> TARGET PC 536904061
+537145238:      85 10 00 00 e6 51 fc ff call -0x3ae1a
+    -> TARGET PC 536904061
+537145249:      85 10 00 00 db 51 fc ff call -0x3ae25
+    -> TARGET PC 536904061
+537145262:      85 10 00 00 ce 51 fc ff call -0x3ae32
+    -> TARGET PC 536904061
+537145277:      85 10 00 00 bf 51 fc ff call -0x3ae41
+    -> TARGET PC 536904061
+537145291:      85 10 00 00 b1 51 fc ff call -0x3ae4f
+    -> TARGET PC 536904061
+537145306:      85 10 00 00 a2 51 fc ff call -0x3ae5e
+    -> TARGET PC 536904061
+537145322:      85 10 00 00 92 51 fc ff call -0x3ae6e
+    -> TARGET PC 536904061
+537145337:      85 10 00 00 83 51 fc ff call -0x3ae7d
+    -> TARGET PC 536904061
+537145353:      85 10 00 00 73 51 fc ff call -0x3ae8d
+    -> TARGET PC 536904061
+537145368:      85 10 00 00 64 51 fc ff call -0x3ae9c
+    -> TARGET PC 536904061
+537145378:      85 10 00 00 5a 51 fc ff call -0x3aea6
+    -> TARGET PC 536904061
+537145394:      85 10 00 00 4a 51 fc ff call -0x3aeb6
+    -> TARGET PC 536904061
+537145410:      85 10 00 00 3a 51 fc ff call -0x3aec6
+    -> TARGET PC 536904061
+537145423:      85 10 00 00 2d 51 fc ff call -0x3aed3
+    -> TARGET PC 536904061
+537145436:      85 10 00 00 20 51 fc ff call -0x3aee0
+    -> TARGET PC 536904061
+537145452:      85 10 00 00 10 51 fc ff call -0x3aef0
+    -> TARGET PC 536904061
+537145470:      85 10 00 00 fe 50 fc ff call -0x3af02
+    -> TARGET PC 536904061
+537145480:      85 10 00 00 f4 50 fc ff call -0x3af0c
+    -> TARGET PC 536904061
+537145493:      85 10 00 00 e7 50 fc ff call -0x3af19
+    -> TARGET PC 536904061
+537145506:      85 10 00 00 da 50 fc ff call -0x3af26
+    -> TARGET PC 536904061
+537145518:      85 10 00 00 ce 50 fc ff call -0x3af32
+    -> TARGET PC 536904061
+537145534:      85 10 00 00 be 50 fc ff call -0x3af42
+    -> TARGET PC 536904061
+537145552:      85 10 00 00 ac 50 fc ff call -0x3af54
+    -> TARGET PC 536904061
+537145717:      85 10 00 00 07 50 fc ff call -0x3aff9
+    -> TARGET PC 536904061
+537146201:      85 10 00 00 23 4e fc ff call -0x3b1dd
+    -> TARGET PC 536904061
+537147402:      85 10 00 00 72 49 fc ff call -0x3b68e
+    -> TARGET PC 536904061
+537147460:      85 10 00 00 38 49 fc ff call -0x3b6c8
+    -> TARGET PC 536904061
+537147623:      85 10 00 00 95 48 fc ff call -0x3b76b
+    -> TARGET PC 536904061
+537147655:      85 10 00 00 75 48 fc ff call -0x3b78b
+    -> TARGET PC 536904061
+537147670:      85 10 00 00 66 48 fc ff call -0x3b79a
+    -> TARGET PC 536904061
+537147683:      85 10 00 00 59 48 fc ff call -0x3b7a7
+    -> TARGET PC 536904061
+537147700:      85 10 00 00 48 48 fc ff call -0x3b7b8
+    -> TARGET PC 536904061
+537147712:      85 10 00 00 3c 48 fc ff call -0x3b7c4
+    -> TARGET PC 536904061
+537147724:      85 10 00 00 30 48 fc ff call -0x3b7d0
+    -> TARGET PC 536904061
+537147738:      85 10 00 00 22 48 fc ff call -0x3b7de
+    -> TARGET PC 536904061
+537147753:      85 10 00 00 13 48 fc ff call -0x3b7ed
+    -> TARGET PC 536904061
+537147764:      85 10 00 00 08 48 fc ff call -0x3b7f8
+    -> TARGET PC 536904061
+537147780:      85 10 00 00 f8 47 fc ff call -0x3b808
+    -> TARGET PC 536904061
+537147794:      85 10 00 00 ea 47 fc ff call -0x3b816
+    -> TARGET PC 536904061
+537147807:      85 10 00 00 dd 47 fc ff call -0x3b823
+    -> TARGET PC 536904061
+537147818:      85 10 00 00 d2 47 fc ff call -0x3b82e
+    -> TARGET PC 536904061
+537147831:      85 10 00 00 c5 47 fc ff call -0x3b83b
+    -> TARGET PC 536904061
+537147839:      85 10 00 00 bd 47 fc ff call -0x3b843
+    -> TARGET PC 536904061
+537147850:      85 10 00 00 b2 47 fc ff call -0x3b84e
+    -> TARGET PC 536904061
+537147869:      85 10 00 00 9f 47 fc ff call -0x3b861
+    -> TARGET PC 536904061
+537147885:      85 10 00 00 8f 47 fc ff call -0x3b871
+    -> TARGET PC 536904061
+537147896:      85 10 00 00 84 47 fc ff call -0x3b87c
+    -> TARGET PC 536904061
+537147907:      85 10 00 00 79 47 fc ff call -0x3b887
+    -> TARGET PC 536904061
+537147918:      85 10 00 00 6e 47 fc ff call -0x3b892
+    -> TARGET PC 536904061
+537148845:      85 10 00 00 cf 43 fc ff call -0x3bc31
+    -> TARGET PC 536904061
+537148997:      85 10 00 00 37 43 fc ff call -0x3bcc9
+    -> TARGET PC 536904061
+537149154:      85 10 00 00 9a 42 fc ff call -0x3bd66
+    -> TARGET PC 536904061
+537149307:      85 10 00 00 01 42 fc ff call -0x3bdff
+    -> TARGET PC 536904061
+537149690:      85 10 00 00 82 40 fc ff call -0x3bf7e
+    -> TARGET PC 536904061
+537150398:      85 10 00 00 be 3d fc ff call -0x3c242
+    -> TARGET PC 536904061
+537152442:      85 10 00 00 c2 35 fc ff call -0x3ca3e
+    -> TARGET PC 536904061
+537152603:      85 10 00 00 21 35 fc ff call -0x3cadf
+    -> TARGET PC 536904061
+537152672:      85 10 00 00 dc 34 fc ff call -0x3cb24
+    -> TARGET PC 536904061
+537153308:      85 10 00 00 60 32 fc ff call -0x3cda0
+    -> TARGET PC 536904061
+537153335:      85 10 00 00 45 32 fc ff call -0x3cdbb
+    -> TARGET PC 536904061
+537157323:      85 10 00 00 b1 22 fc ff call -0x3dd4f
+    -> TARGET PC 536904061
+537157353:      85 10 00 00 93 22 fc ff call -0x3dd6d
+    -> TARGET PC 536904061
+537157451:      85 10 00 00 31 22 fc ff call -0x3ddcf
+    -> TARGET PC 536904061
+537157751:      85 10 00 00 05 21 fc ff call -0x3defb
+    -> TARGET PC 536904061
+537157798:      85 10 00 00 d6 20 fc ff call -0x3df2a
+    -> TARGET PC 536904061
+537158740:      85 10 00 00 28 1d fc ff call -0x3e2d8
+    -> TARGET PC 536904061
+537160864:      85 10 00 00 dc 14 fc ff call -0x3eb24
+    -> TARGET PC 536904061
+537161293:      85 10 00 00 2f 13 fc ff call -0x3ecd1
+    -> TARGET PC 536904061
+537161601:      85 10 00 00 fb 11 fc ff call -0x3ee05
+    -> TARGET PC 536904061
+537161714:      85 10 00 00 8a 11 fc ff call -0x3ee76
+    -> TARGET PC 536904061
+537161887:      85 10 00 00 dd 10 fc ff call -0x3ef23
+    -> TARGET PC 536904061
+537162003:      85 10 00 00 69 10 fc ff call -0x3ef97
+    -> TARGET PC 536904061
+537162185:      85 10 00 00 b3 0f fc ff call -0x3f04d
+    -> TARGET PC 536904061
+537162367:      85 10 00 00 fd 0e fc ff call -0x3f103
+    -> TARGET PC 536904061
+537163085:      85 10 00 00 2f 0c fc ff call -0x3f3d1
+    -> TARGET PC 536904061
+537164048:      85 10 00 00 6c 08 fc ff call -0x3f794
+    -> TARGET PC 536904061
+537164170:      85 10 00 00 f2 07 fc ff call -0x3f80e
+    -> TARGET PC 536904061
+537164247:      85 10 00 00 a5 07 fc ff call -0x3f85b
+    -> TARGET PC 536904061
+537165073:      85 10 00 00 6b 04 fc ff call -0x3fb95
+    -> TARGET PC 536904061
+537165169:      85 10 00 00 0b 04 fc ff call -0x3fbf5
+    -> TARGET PC 536904061
+537165342:      85 10 00 00 5e 03 fc ff call -0x3fca2
+    -> TARGET PC 536904061
+537165758:      85 10 00 00 be 01 fc ff call -0x3fe42
+    -> TARGET PC 536904061
+537165817:      85 10 00 00 83 01 fc ff call -0x3fe7d
+    -> TARGET PC 536904061
+537166011:      85 10 00 00 c1 00 fc ff call -0x3ff3f
+    -> TARGET PC 536904061
+537166466:      85 10 00 00 fa fe fb ff call -0x40106
+    -> TARGET PC 536904061
+537166485:      85 10 00 00 e7 fe fb ff call -0x40119
+    -> TARGET PC 536904061
+537166499:      85 10 00 00 d9 fe fb ff call -0x40127
+    -> TARGET PC 536904061
+537166518:      85 10 00 00 c6 fe fb ff call -0x4013a
+    -> TARGET PC 536904061
+537166533:      85 10 00 00 b7 fe fb ff call -0x40149
+    -> TARGET PC 536904061
+537166551:      85 10 00 00 a5 fe fb ff call -0x4015b
+    -> TARGET PC 536904061
+537166568:      85 10 00 00 94 fe fb ff call -0x4016c
+    -> TARGET PC 536904061
+537166583:      85 10 00 00 85 fe fb ff call -0x4017b
+    -> TARGET PC 536904061
+537166600:      85 10 00 00 74 fe fb ff call -0x4018c
+    -> TARGET PC 536904061
+537166616:      85 10 00 00 64 fe fb ff call -0x4019c
+    -> TARGET PC 536904061
+537166629:      85 10 00 00 57 fe fb ff call -0x401a9
+    -> TARGET PC 536904061
+537166640:      85 10 00 00 4c fe fb ff call -0x401b4
+    -> TARGET PC 536904061
+537166657:      85 10 00 00 3b fe fb ff call -0x401c5
+    -> TARGET PC 536904061
+537166673:      85 10 00 00 2b fe fb ff call -0x401d5
+    -> TARGET PC 536904061
+537166688:      85 10 00 00 1c fe fb ff call -0x401e4
+    -> TARGET PC 536904061
+537166699:      85 10 00 00 11 fe fb ff call -0x401ef
+    -> TARGET PC 536904061
+537166717:      85 10 00 00 ff fd fb ff call -0x40201
+    -> TARGET PC 536904061
+537166726:      85 10 00 00 f6 fd fb ff call -0x4020a
+    -> TARGET PC 536904061
+537166738:      85 10 00 00 ea fd fb ff call -0x40216
+    -> TARGET PC 536904061
+537166748:      85 10 00 00 e0 fd fb ff call -0x40220
+    -> TARGET PC 536904061
+537166758:      85 10 00 00 d6 fd fb ff call -0x4022a
+    -> TARGET PC 536904061
+537166775:      85 10 00 00 c5 fd fb ff call -0x4023b
+    -> TARGET PC 536904061
+537166787:      85 10 00 00 b9 fd fb ff call -0x40247
+    -> TARGET PC 536904061
+537166802:      85 10 00 00 aa fd fb ff call -0x40256
+    -> TARGET PC 536904061
+537166814:      85 10 00 00 9e fd fb ff call -0x40262
+    -> TARGET PC 536904061
+537166824:      85 10 00 00 94 fd fb ff call -0x4026c
+    -> TARGET PC 536904061
+537166839:      85 10 00 00 85 fd fb ff call -0x4027b
+    -> TARGET PC 536904061
+537166856:      85 10 00 00 74 fd fb ff call -0x4028c
+    -> TARGET PC 536904061
+537166866:      85 10 00 00 6a fd fb ff call -0x40296
+    -> TARGET PC 536904061
+537166877:      85 10 00 00 5f fd fb ff call -0x402a1
+    -> TARGET PC 536904061
+537166891:      85 10 00 00 51 fd fb ff call -0x402af
+    -> TARGET PC 536904061
+537166905:      85 10 00 00 43 fd fb ff call -0x402bd
+    -> TARGET PC 536904061
+537166915:      85 10 00 00 39 fd fb ff call -0x402c7
+    -> TARGET PC 536904061
+537166923:      85 10 00 00 31 fd fb ff call -0x402cf
+    -> TARGET PC 536904061
+537166939:      85 10 00 00 21 fd fb ff call -0x402df
+    -> TARGET PC 536904061
+537166948:      85 10 00 00 18 fd fb ff call -0x402e8
+    -> TARGET PC 536904061
+537166958:      85 10 00 00 0e fd fb ff call -0x402f2
+    -> TARGET PC 536904061
+537166969:      85 10 00 00 03 fd fb ff call -0x402fd
+    -> TARGET PC 536904061
+537166983:      85 10 00 00 f5 fc fb ff call -0x4030b
+    -> TARGET PC 536904061
+537166994:      85 10 00 00 ea fc fb ff call -0x40316
+    -> TARGET PC 536904061
+537167013:      85 10 00 00 d7 fc fb ff call -0x40329
+    -> TARGET PC 536904061
+537167024:      85 10 00 00 cc fc fb ff call -0x40334
+    -> TARGET PC 536904061
+537167035:      85 10 00 00 c1 fc fb ff call -0x4033f
+    -> TARGET PC 536904061
+537167048:      85 10 00 00 b4 fc fb ff call -0x4034c
+    -> TARGET PC 536904061
+537167067:      85 10 00 00 a1 fc fb ff call -0x4035f
+    -> TARGET PC 536904061
+537167078:      85 10 00 00 96 fc fb ff call -0x4036a
+    -> TARGET PC 536904061
+537167088:      85 10 00 00 8c fc fb ff call -0x40374
+    -> TARGET PC 536904061
+537167101:      85 10 00 00 7f fc fb ff call -0x40381
+    -> TARGET PC 536904061
+537167117:      85 10 00 00 6f fc fb ff call -0x40391
+    -> TARGET PC 536904061
+537167128:      85 10 00 00 64 fc fb ff call -0x4039c
+    -> TARGET PC 536904061
+537167138:      85 10 00 00 5a fc fb ff call -0x403a6
+    -> TARGET PC 536904061
+537167146:      85 10 00 00 52 fc fb ff call -0x403ae
+    -> TARGET PC 536904061
+537167162:      85 10 00 00 42 fc fb ff call -0x403be
+    -> TARGET PC 536904061
+537167175:      85 10 00 00 35 fc fb ff call -0x403cb
+    -> TARGET PC 536904061
+537167185:      85 10 00 00 2b fc fb ff call -0x403d5
+    -> TARGET PC 536904061
+537167198:      85 10 00 00 1e fc fb ff call -0x403e2
+    -> TARGET PC 536904061
+537167212:      85 10 00 00 10 fc fb ff call -0x403f0
+    -> TARGET PC 536904061
+537167226:      85 10 00 00 02 fc fb ff call -0x403fe
+    -> TARGET PC 536904061
+537167240:      85 10 00 00 f4 fb fb ff call -0x4040c
+    -> TARGET PC 536904061
+537167251:      85 10 00 00 e9 fb fb ff call -0x40417
+    -> TARGET PC 536904061
+537167267:      85 10 00 00 d9 fb fb ff call -0x40427
+    -> TARGET PC 536904061
+537167280:      85 10 00 00 cc fb fb ff call -0x40434
+    -> TARGET PC 536904061
+537167296:      85 10 00 00 bc fb fb ff call -0x40444
+    -> TARGET PC 536904061
+537167307:      85 10 00 00 b1 fb fb ff call -0x4044f
+    -> TARGET PC 536904061
+537167320:      85 10 00 00 a4 fb fb ff call -0x4045c
+    -> TARGET PC 536904061
+537167330:      85 10 00 00 9a fb fb ff call -0x40466
+    -> TARGET PC 536904061
+537167346:      85 10 00 00 8a fb fb ff call -0x40476
+    -> TARGET PC 536904061
+537167359:      85 10 00 00 7d fb fb ff call -0x40483
+    -> TARGET PC 536904061
+537167375:      85 10 00 00 6d fb fb ff call -0x40493
+    -> TARGET PC 536904061
+537167388:      85 10 00 00 60 fb fb ff call -0x404a0
+    -> TARGET PC 536904061
+537167397:      85 10 00 00 57 fb fb ff call -0x404a9
+    -> TARGET PC 536904061
+537167406:      85 10 00 00 4e fb fb ff call -0x404b2
+    -> TARGET PC 536904061
+537167416:      85 10 00 00 44 fb fb ff call -0x404bc
+    -> TARGET PC 536904061
+537167433:      85 10 00 00 33 fb fb ff call -0x404cd
+    -> TARGET PC 536904061
+537167449:      85 10 00 00 23 fb fb ff call -0x404dd
+    -> TARGET PC 536904061
+537167465:      85 10 00 00 13 fb fb ff call -0x404ed
+    -> TARGET PC 536904061
+537167478:      85 10 00 00 06 fb fb ff call -0x404fa
+    -> TARGET PC 536904061
+537167639:      85 10 00 00 65 fa fb ff call -0x4059b
+    -> TARGET PC 536904061
+537167858:      85 10 00 00 8a f9 fb ff call -0x40676
+    -> TARGET PC 536904061
+537167986:      85 10 00 00 0a f9 fb ff call -0x406f6
+    -> TARGET PC 536904061
+537168043:      85 10 00 00 d1 f8 fb ff call -0x4072f
+    -> TARGET PC 536904061
+537168212:      85 10 00 00 28 f8 fb ff call -0x407d8
+    -> TARGET PC 536904061
+537168289:      85 10 00 00 db f7 fb ff call -0x40825
+    -> TARGET PC 536904061
+537168307:      85 10 00 00 c9 f7 fb ff call -0x40837
+    -> TARGET PC 536904061
+537168351:      85 10 00 00 9d f7 fb ff call -0x40863
+    -> TARGET PC 536904061
+537168404:      85 10 00 00 68 f7 fb ff call -0x40898
+    -> TARGET PC 536904061
+537168934:      85 10 00 00 56 f5 fb ff call -0x40aaa
+    -> TARGET PC 536904061
+537169422:      85 10 00 00 6e f3 fb ff call -0x40c92
+    -> TARGET PC 536904061
+537170282:      85 10 00 00 12 f0 fb ff call -0x40fee
+    -> TARGET PC 536904061
+537170334:      85 10 00 00 de ef fb ff call -0x41022
+    -> TARGET PC 536904061
+537170389:      85 10 00 00 a7 ef fb ff call -0x41059
+    -> TARGET PC 536904061
+537170432:      85 10 00 00 7c ef fb ff call -0x41084
+    -> TARGET PC 536904061
+537170469:      85 10 00 00 57 ef fb ff call -0x410a9
+    -> TARGET PC 536904061
+537170684:      85 10 00 00 80 ee fb ff call -0x41180
+    -> TARGET PC 536904061
+537171260:      85 10 00 00 40 ec fb ff call -0x413c0
+    -> TARGET PC 536904061
+537171407:      85 10 00 00 ad eb fb ff call -0x41453
+    -> TARGET PC 536904061
+537171433:      85 10 00 00 93 eb fb ff call -0x4146d
+    -> TARGET PC 536904061
+537171620:      85 10 00 00 d8 ea fb ff call -0x41528
+    -> TARGET PC 536904061
+537171691:      85 10 00 00 91 ea fb ff call -0x4156f
+    -> TARGET PC 536904061
+537171777:      85 10 00 00 3b ea fb ff call -0x415c5
+    -> TARGET PC 536904061
+537171810:      85 10 00 00 1a ea fb ff call -0x415e6
+    -> TARGET PC 536904061
+537172217:      85 10 00 00 83 e8 fb ff call -0x4177d
+    -> TARGET PC 536904061
+537172453:      85 10 00 00 97 e7 fb ff call -0x41869
+    -> TARGET PC 536904061
+537172488:      85 10 00 00 74 e7 fb ff call -0x4188c
+    -> TARGET PC 536904061
+537173003:      85 10 00 00 71 e5 fb ff call -0x41a8f
+    -> TARGET PC 536904061
+537173015:      85 10 00 00 65 e5 fb ff call -0x41a9b
+    -> TARGET PC 536904061
+537173024:      85 10 00 00 5c e5 fb ff call -0x41aa4
+    -> TARGET PC 536904061
+537173069:      85 10 00 00 2f e5 fb ff call -0x41ad1
+    -> TARGET PC 536904061
+537173171:      85 10 00 00 c9 e4 fb ff call -0x41b37
+    -> TARGET PC 536904061
+537173268:      85 10 00 00 68 e4 fb ff call -0x41b98
+    -> TARGET PC 536904061
+537173471:      85 10 00 00 9d e3 fb ff call -0x41c63
+    -> TARGET PC 536904061
+537173593:      85 10 00 00 23 e3 fb ff call -0x41cdd
+    -> TARGET PC 536904061
+537173646:      85 10 00 00 ee e2 fb ff call -0x41d12
+    -> TARGET PC 536904061
+CALLSITES: 671
+
+--- CREATEACCOUNT HELPER ENTRY: PC 537170278 ---
+CALLSITES: 0
+
+====================================================================================================
+EXPLICIT TARGET CALCULATIONS
+====================================================================================================
+PC 537050518: 537050518:        85 10 00 00 18 ad ff ff call -0x52e8
+    TARGET = 537029295
+PC 537170331: 537170331:        85 10 00 00 d1 d4 fd ff call -0x22b2f
+    TARGET = 537028205
+PC 537173066: 537173066:        85 10 00 00 22 ca fd ff call -0x235de
+    TARGET = 537028205
+PC 537173069: 537173069:        85 10 00 00 2f e5 fb ff call -0x41ad1
+    TARGET = 536904061
+PC 537167608: 537167608:        85 10 00 00 9d 0a 00 00 call 0xa9d
+    TARGET = 537170326
+
+====================================================================================================
+CALLER26 - SOURCE OBJECT PASSED TO HELPER
+PC RANGE: 537050460 - 537050525
+====================================================================================================
+537050460:      79 12 18 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x18)
+537050461:      79 11 20 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x20)
+537050462:      7b 1a 10 f1 00 00 00 00 *(u64 *)(r10 - 0xef0) = r1
+537050463:      7b 2a 08 f1 00 00 00 00 *(u64 *)(r10 - 0xef8) = r2
+537050464:      bf a2 00 00 00 00 00 00 r2 = r10
+537050465:      07 02 00 00 08 f1 ff ff r2 += -0xef8
+537050466:      bf 61 00 00 00 00 00 00 r1 = r6
+537050467:      85 10 00 00 f8 ac 01 00 call 0x1acf8
+537050468:      61 61 88 00 00 00 00 00 w1 = *(u32 *)(r6 + 0x88)
+537050469:      55 01 34 00 02 00 00 00 if r1 != 0x2 goto +0x34 <.text+0x15ecd0>
+537050470:      79 61 00 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x0)
+537050471:      79 62 08 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x8)
+537050472:      7b 2a 00 f1 00 00 00 00 *(u64 *)(r10 - 0xf00) = r2
+537050473:      7b 1a f8 f0 00 00 00 00 *(u64 *)(r10 - 0xf08) = r1
+537050474:      62 0a f0 f0 54 00 00 00 *(u32 *)(r10 - 0xf10) = 0x54
+537050475:      bf a1 00 00 00 00 00 00 r1 = r10
+537050476:      07 01 00 00 38 f0 ff ff r1 += -0xfc8
+537050477:      bf a7 00 00 00 00 00 00 r7 = r10
+537050478:      07 07 00 00 f0 f0 ff ff r7 += -0xf10
+537050479:      bf 72 00 00 00 00 00 00 r2 = r7
+537050480:      85 10 00 00 12 c7 ff ff call -0x38ee
+537050481:      7a 0a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = 0x0
+537050482:      7a 0a 28 f0 01 00 00 00 *(u64 *)(r10 - 0xfd8) = 0x1
+537050483:      7a 0a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x0
+537050484:      18 01 00 00 48 2a 01 00 00 00 00 00 00 00 00 00 r1 = 0x12a48 ll
+537050486:      7b 1a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r1
+537050487:      bf a1 00 00 00 00 00 00 r1 = r10
+537050488:      07 01 00 00 20 f0 ff ff r1 += -0xfe0
+537050489:      7b 1a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r1
+537050490:      7a 0a 18 f0 20 00 00 60 *(u64 *)(r10 - 0xfe8) = 0x60000020
+537050491:      bf a2 00 00 00 00 00 00 r2 = r10
+537050492:      07 02 00 00 08 f0 ff ff r2 += -0xff8
+537050493:      bf 71 00 00 00 00 00 00 r1 = r7
+537050494:      85 10 00 00 dd 06 01 00 call 0x106dd
+537050495:      55 00 56 00 00 00 00 00 if r0 != 0x0 goto +0x56 <.text+0x15eeb0>
+537050496:      79 a1 30 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfd0)
+537050497:      7b 1a 98 f0 00 00 00 00 *(u64 *)(r10 - 0xf68) = r1
+537050498:      79 a1 28 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfd8)
+537050499:      7b 1a 90 f0 00 00 00 00 *(u64 *)(r10 - 0xf70) = r1
+537050500:      79 a1 20 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfe0)
+537050501:      7b 1a 88 f0 00 00 00 00 *(u64 *)(r10 - 0xf78) = r1
+537050502:      79 a1 38 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfc8)
+537050503:      7b 1a 70 f0 00 00 00 00 *(u64 *)(r10 - 0xf90) = r1
+537050504:      79 a1 40 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfc0)
+537050505:      7b 1a 78 f0 00 00 00 00 *(u64 *)(r10 - 0xf88) = r1
+537050506:      79 a1 48 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfb8)
+537050507:      7b 1a 80 f0 00 00 00 00 *(u64 *)(r10 - 0xf80) = r1
+537050508:      62 0a e8 f0 c4 17 00 00 *(u32 *)(r10 - 0xf18) = 0x17c4
+537050509:      72 0a a0 f0 02 00 00 00 *(u8 *)(r10 - 0xf60) = 0x2
+537050510:      7a 0a 50 f0 02 00 00 00 *(u64 *)(r10 - 0xfb0) = 0x2
+537050511:      bf a1 00 00 00 00 00 00 r1 = r10
+537050512:      07 01 00 00 50 f0 ff ff r1 += -0xfb0
+537050513:      85 10 00 00 0b cc 01 00 call 0x1cc0b
+537050514:      bf 07 00 00 00 00 00 00 r7 = r0
+537050515:      bf 28 00 00 00 00 00 00 r8 = r2
+537050516:      bf a1 00 00 00 00 00 00 r1 = r10
+537050517:      07 01 00 00 f8 f0 ff ff r1 += -0xf08
+537050518:      85 10 00 00 18 ad ff ff call -0x52e8
+537050519:      7b 86 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = r8
+537050520:      7b 76 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r7
+537050521:      62 06 88 00 02 00 00 00 *(u32 *)(r6 + 0x88) = 0x2
+537050522:      79 91 00 00 00 00 00 00 r1 = *(u64 *)(r9 + 0x0)
+537050523:      07 01 00 00 ff ff ff ff r1 += -0x1
+537050524:      7b 19 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r1
+537050525:      05 00 2f 00 00 00 00 00 goto +0x2f <.text+0x15ee68>
+MATCHES: 65
+
+====================================================================================================
+CALLER26 HELPER - STRUCTURE FIELD PROCESSING
+PC RANGE: 537029295 - 537029375
+====================================================================================================
+537029295:      79 16 08 00 00 00 00 00 r6 = *(u64 *)(r1 + 0x8)
+537029296:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+537029297:      15 01 1c 00 00 00 00 00 if r1 == 0x0 goto +0x1c <.text+0x135670>
+537029298:      79 62 20 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x20)
+537029299:      c5 02 04 00 00 00 00 00 if r2 s< 0x0 goto +0x4 <.text+0x1355c0>
+537029300:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x1355c0>
+537029301:      79 61 28 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x28)
+537029302:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029303:      85 10 00 00 f4 16 fe ff call -0x1e90c
+537029304:      79 61 00 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x0)
+537029305:      15 01 06 00 02 00 00 00 if r1 == 0x2 goto +0x6 <.text+0x135600>
+537029306:      15 01 05 00 00 00 00 00 if r1 == 0x0 goto +0x5 <.text+0x135600>
+537029307:      79 62 08 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x8)
+537029308:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x135600>
+537029309:      79 61 10 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x10)
+537029310:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029311:      85 10 00 00 ec 16 fe ff call -0x1e914
+537029312:      b7 02 00 00 80 00 00 00 r2 = 0x80
+537029313:      71 61 38 00 00 00 00 00 w1 = *(u8 *)(r6 + 0x38)
+537029314:      15 01 32 00 02 00 00 00 if r1 == 0x2 goto +0x32 <.text+0x1357a8>
+537029315:      55 01 31 00 00 00 00 00 if r1 != 0x0 goto +0x31 <.text+0x1357a8>
+537029316:      79 62 40 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x40)
+537029317:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x135648>
+537029318:      79 61 48 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x48)
+537029319:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029320:      85 10 00 00 e3 16 fe ff call -0x1e91d
+537029321:      b7 01 00 00 60 00 00 00 r1 = 0x60
+537029322:      b7 02 00 00 80 00 00 00 r2 = 0x80
+537029323:      79 63 58 00 00 00 00 00 r3 = *(u64 *)(r6 + 0x58)
+537029324:      55 03 20 00 00 00 00 00 if r3 != 0x0 goto +0x20 <.text+0x135768>
+537029325:      05 00 27 00 00 00 00 00 goto +0x27 <.text+0x1357a8>
+537029326:      79 62 20 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x20)
+537029327:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x135698>
+537029328:      79 61 28 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x28)
+537029329:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029330:      85 10 00 00 d9 16 fe ff call -0x1e927
+537029331:      79 62 38 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x38)
+537029332:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x1356c0>
+537029333:      79 61 40 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x40)
+537029334:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029335:      85 10 00 00 d4 16 fe ff call -0x1e92c
+537029336:      79 61 00 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x0)
+537029337:      15 01 06 00 02 00 00 00 if r1 == 0x2 goto +0x6 <.text+0x135700>
+537029338:      15 01 05 00 00 00 00 00 if r1 == 0x0 goto +0x5 <.text+0x135700>
+537029339:      79 62 08 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x8)
+537029340:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x135700>
+537029341:      79 61 10 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x10)
+537029342:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029343:      85 10 00 00 cc 16 fe ff call -0x1e934
+537029344:      b7 02 00 00 a0 00 00 00 r2 = 0xa0
+537029345:      71 61 50 00 00 00 00 00 w1 = *(u8 *)(r6 + 0x50)
+537029346:      15 01 12 00 02 00 00 00 if r1 == 0x2 goto +0x12 <.text+0x1357a8>
+537029347:      55 01 11 00 00 00 00 00 if r1 != 0x0 goto +0x11 <.text+0x1357a8>
+537029348:      79 62 58 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x58)
+537029349:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x135748>
+537029350:      79 61 60 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x60)
+537029351:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029352:      85 10 00 00 c3 16 fe ff call -0x1e93d
+537029353:      b7 01 00 00 78 00 00 00 r1 = 0x78
+537029354:      b7 02 00 00 a0 00 00 00 r2 = 0xa0
+537029355:      79 63 70 00 00 00 00 00 r3 = *(u64 *)(r6 + 0x70)
+537029356:      15 03 08 00 00 00 00 00 if r3 == 0x0 goto +0x8 <.text+0x1357a8>
+537029357:      bf 64 00 00 00 00 00 00 r4 = r6
+537029358:      0f 14 00 00 00 00 00 00 r4 += r1
+537029359:      79 41 00 00 00 00 00 00 r1 = *(u64 *)(r4 + 0x0)
+537029360:      bf 27 00 00 00 00 00 00 r7 = r2
+537029361:      bf 32 00 00 00 00 00 00 r2 = r3
+537029362:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029363:      85 10 00 00 b8 16 fe ff call -0x1e948
+537029364:      bf 72 00 00 00 00 00 00 r2 = r7
+537029365:      bf 61 00 00 00 00 00 00 r1 = r6
+537029366:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537029367:      85 10 00 00 b4 16 fe ff call -0x1e94c
+537029368:      95 00 00 00 00 00 00 00 exit
+537029369:      79 12 00 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x0)
+537029370:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x1357f0>
+537029371:      79 11 08 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x8)
+537029372:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537029373:      85 10 00 00 ae 16 fe ff call -0x1e952
+537029374:      95 00 00 00 00 00 00 00 exit
+537029375:      bf 16 00 00 00 00 00 00 r6 = r1
+MATCHES: 81
+
+====================================================================================================
+CALLER26 - ALLOCATE ARGUMENT AND FOLLOWING LOGIC
+PC RANGE: 537052640 - 537052750
+====================================================================================================
+537052640:      b7 02 00 00 37 00 00 00 r2 = 0x37
+537052641:      18 04 00 00 78 2a 01 00 00 00 00 00 00 00 00 00 r4 = 0x12a78 ll
+537052643:      18 05 00 00 98 2a 01 00 00 00 00 00 00 00 00 00 r5 = 0x12a98 ll
+537052645:      85 10 00 00 3e e0 01 00 call 0x1e03e
+537052646:      bf 16 00 00 00 00 00 00 r6 = r1
+537052647:      79 a1 f8 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xf08)
+537052648:      7b 1a b0 f1 00 00 00 00 *(u64 *)(r10 - 0xe50) = r1
+537052649:      05 00 ef ff 00 00 00 00 goto -0x11 <.text+0x162ec8>
+537052650:      79 a1 b0 f1 00 00 00 00 r1 = *(u64 *)(r10 - 0xe50)
+537052651:      25 01 ca 00 7f ff ff ff if r1 > -0x81 goto +0xca <.text+0x1635b0>
+537052652:      07 01 00 00 80 00 00 00 r1 += 0x80
+537052653:      b7 02 00 00 00 00 00 00 r2 = 0x0
+537052654:      b7 04 00 00 00 00 00 00 r4 = 0x0
+537052655:      85 10 00 00 00 f8 01 00 call 0x1f800
+537052656:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537052657:      55 02 01 00 00 00 00 00 if r2 != 0x0 goto +0x1 <.text+0x162f98>
+537052658:      b7 01 00 00 00 00 00 00 r1 = 0x0
+537052659:      7b 8a b8 f1 00 00 00 00 *(u64 *)(r10 - 0xe48) = r8
+537052660:      57 01 00 00 01 00 00 00 r1 &= 0x1
+537052661:      55 01 c3 00 00 00 00 00 if r1 != 0x0 goto +0xc3 <.text+0x1635c8>
+537052662:      bf 01 00 00 00 00 00 00 r1 = r0
+537052663:      85 10 00 00 cc f4 01 00 call 0x1f4cc
+537052664:      bf 61 00 00 00 00 00 00 r1 = r6
+537052665:      bf 02 00 00 00 00 00 00 r2 = r0
+537052666:      85 10 00 00 a7 f3 01 00 call 0x1f3a7
+537052667:      bf 06 00 00 00 00 00 00 r6 = r0
+537052668:      b7 07 00 00 00 00 00 00 r7 = 0x0
+537052669:      bf 61 00 00 00 00 00 00 r1 = r6
+537052670:      b7 02 00 00 00 00 00 00 r2 = 0x0
+537052671:      85 10 00 00 ca f1 01 00 call 0x1f1ca
+537052672:      bf 08 00 00 00 00 00 00 r8 = r0
+537052673:      bf 61 00 00 00 00 00 00 r1 = r6
+537052674:      85 10 00 00 90 f1 01 00 call 0x1f190
+537052675:      c5 08 01 00 00 00 00 00 if r8 s< 0x0 goto +0x1 <.text+0x163028>
+537052676:      bf 07 00 00 00 00 00 00 r7 = r0
+537052677:      bf 61 00 00 00 00 00 00 r1 = r6
+537052678:      18 02 00 00 ff ff ff ff 00 00 00 00 ff ff ef 43 r2 = 0x43efffffffffffff ll
+537052680:      85 10 00 00 e1 f1 01 00 call 0x1f1e1
+537052681:      b7 06 00 00 ff ff ff ff r6 = -0x1
+537052682:      65 00 01 00 00 00 00 00 if r0 s> 0x0 goto +0x1 <.text+0x163060>
+537052683:      bf 76 00 00 00 00 00 00 r6 = r7
+537052684:      79 a7 98 f1 00 00 00 00 r7 = *(u64 *)(r10 - 0xe68)
+537052685:      bf 71 00 00 00 00 00 00 r1 = r7
+537052686:      85 10 00 00 e7 d1 01 00 call 0x1d1e7
+537052687:      bd 06 22 00 00 00 00 00 if r6 <= r0 goto +0x22 <.text+0x163190>
+537052688:      1f 06 00 00 00 00 00 00 r6 -= r0
+537052689:      79 73 00 00 00 00 00 00 r3 = *(u64 *)(r7 + 0x0)
+537052690:      79 92 00 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x0)
+537052691:      bf a8 00 00 00 00 00 00 r8 = r10
+537052692:      07 08 00 00 58 f0 ff ff r8 += -0xfa8
+537052693:      bf 81 00 00 00 00 00 00 r1 = r8
+537052694:      bf 64 00 00 00 00 00 00 r4 = r6
+537052695:      85 10 00 00 06 cc 01 00 call 0x1cc06
+537052696:      bf a6 00 00 00 00 00 00 r6 = r10
+537052697:      07 06 00 00 f0 f0 ff ff r6 += -0xf10
+537052698:      bf 61 00 00 00 00 00 00 r1 = r6
+537052699:      bf 92 00 00 00 00 00 00 r2 = r9
+537052700:      85 10 00 00 65 02 01 00 call 0x10265
+537052701:      bf a1 00 00 00 00 00 00 r1 = r10
+537052702:      07 01 00 00 20 f1 ff ff r1 += -0xee0
+537052703:      bf 72 00 00 00 00 00 00 r2 = r7
+537052704:      85 10 00 00 61 02 01 00 call 0x10261
+537052705:      bf a1 00 00 00 00 00 00 r1 = r10
+537052706:      07 01 00 00 30 f0 ff ff r1 += -0xfd0
+537052707:      bf 82 00 00 00 00 00 00 r2 = r8
+537052708:      bf 63 00 00 00 00 00 00 r3 = r6
+537052709:      b7 04 00 00 02 00 00 00 r4 = 0x2
+537052710:      85 10 00 00 8e cc 01 00 call 0x1cc8e
+537052711:      18 01 00 00 1a 00 00 00 00 00 00 00 00 00 00 80 r1 = -0x7fffffffffffffe6 ll
+537052713:      79 a2 30 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xfd0)
+537052714:      5d 12 48 00 00 00 00 00 if r2 != r1 goto +0x48 <.text+0x163398>
+537052715:      bf a1 00 00 00 00 00 00 r1 = r10
+537052716:      07 01 00 00 f0 f0 ff ff r1 += -0xf10
+537052717:      85 10 00 00 4b a3 ff ff call -0x5cb5
+537052718:      bf a1 00 00 00 00 00 00 r1 = r10
+537052719:      07 01 00 00 58 f0 ff ff r1 += -0xfa8
+537052720:      85 10 00 00 fb a3 ff ff call -0x5c05
+537052721:      79 a7 98 f1 00 00 00 00 r7 = *(u64 *)(r10 - 0xe68)
+537052722:      79 72 00 00 00 00 00 00 r2 = *(u64 *)(r7 + 0x0)
+537052723:      bf a6 00 00 00 00 00 00 r6 = r10
+537052724:      07 06 00 00 58 f0 ff ff r6 += -0xfa8
+537052725:      bf 61 00 00 00 00 00 00 r1 = r6
+537052726:      79 a3 b0 f1 00 00 00 00 r3 = *(u64 *)(r10 - 0xe50)
+537052727:      85 10 00 00 c2 cb 01 00 call 0x1cbc2
+537052728:      bf a1 00 00 00 00 00 00 r1 = r10
+537052729:      07 01 00 00 b0 f0 ff ff r1 += -0xf50
+537052730:      7b 1a 48 f0 00 00 00 00 *(u64 *)(r10 - 0xfb8) = r1
+537052731:      7a 0a 50 f0 04 00 00 00 *(u64 *)(r10 - 0xfb0) = 0x4
+537052732:      7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+537052733:      bf a1 00 00 00 00 00 00 r1 = r10
+537052734:      07 01 00 00 08 f0 ff ff r1 += -0xff8
+537052735:      bf a5 00 00 00 00 00 00 r5 = r10
+537052736:      07 05 00 00 48 f0 ff ff r5 += -0xfb8
+537052737:      bf 62 00 00 00 00 00 00 r2 = r6
+537052738:      bf 73 00 00 00 00 00 00 r3 = r7
+537052739:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537052740:      85 10 00 00 09 cc 01 00 call 0x1cc09
+537052741:      18 07 00 00 1a 00 00 00 00 00 00 00 00 00 00 80 r7 = -0x7fffffffffffffe6 ll
+537052743:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537052744:      5d 71 1e 00 00 00 00 00 if r1 != r7 goto +0x1e <.text+0x163338>
+537052745:      79 a8 98 f1 00 00 00 00 r8 = *(u64 *)(r10 - 0xe68)
+537052746:      79 82 00 00 00 00 00 00 r2 = *(u64 *)(r8 + 0x0)
+537052747:      bf a6 00 00 00 00 00 00 r6 = r10
+537052748:      07 06 00 00 f0 f0 ff ff r6 += -0xf10
+537052749:      bf 61 00 00 00 00 00 00 r1 = r6
+537052750:      18 03 00 00 20 5c 00 00 00 00 00 00 00 00 00 00 r3 = 0x5c20 ll
+MATCHES: 106
+
+====================================================================================================
+EMPTY EXIT STUB - VERIFY ACTUAL BODY
+PC RANGE: 537028195 - 537028215
+====================================================================================================
+537028195:      79 71 00 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x0)
+537028196:      79 12 00 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x0)
+537028197:      07 02 00 00 ff ff ff ff r2 += -0x1
+537028198:      7b 21 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r2
+537028199:      55 02 f0 ff 00 00 00 00 if r2 != 0x0 goto -0x10 <.text+0x1332c0>
+537028200:      bf 71 00 00 00 00 00 00 r1 = r7
+537028201:      85 10 00 00 16 2b 02 00 call 0x22b16
+537028202:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x1332c0>
+537028203:      bf 80 00 00 00 00 00 00 r0 = r8
+537028204:      95 00 00 00 00 00 00 00 exit
+537028205:      95 00 00 00 00 00 00 00 exit
+537028206:      7b 4a 90 f1 00 00 00 00 *(u64 *)(r10 - 0xe70) = r4
+537028207:      bf 16 00 00 00 00 00 00 r6 = r1
+537028208:      79 27 e0 00 00 00 00 00 r7 = *(u64 *)(r2 + 0xe0)
+537028209:      15 07 a9 00 00 00 00 00 if r7 == 0x0 goto +0xa9 <.text+0x1338d8>
+537028210:      7b 2a 68 f1 00 00 00 00 *(u64 *)(r10 - 0xe98) = r2
+537028211:      79 21 d8 00 00 00 00 00 r1 = *(u64 *)(r2 + 0xd8)
+537028212:      7b 1a a8 f1 00 00 00 00 *(u64 *)(r10 - 0xe58) = r1
+537028213:      79 31 18 00 00 00 00 00 r1 = *(u64 *)(r3 + 0x18)
+537028214:      7b 1a 98 f1 00 00 00 00 *(u64 *)(r10 - 0xe68) = r1
+537028215:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+MATCHES: 21
+
+====================================================================================================
+24-BYTE ALLOCATOR - IMPLEMENTATION
+PC RANGE: 536904040 - 536904115
+====================================================================================================
+536904040:      05 00 f3 ff 00 00 00 00 goto -0xd <.text+0x40ae0>
+536904041:      18 01 00 00 a0 1b 01 00 00 00 00 00 00 00 00 00 r1 = 0x11ba0 ll
+536904043:      85 10 00 00 af 27 04 00 call 0x427af
+536904044:      b7 01 00 00 01 00 00 00 r1 = 0x1
+536904045:      bf 62 00 00 00 00 00 00 r2 = r6
+536904046:      85 10 00 00 88 1c 04 00 call 0x41c88
+536904047:      b7 01 00 00 01 00 00 00 r1 = 0x1
+536904048:      bf 82 00 00 00 00 00 00 r2 = r8
+536904049:      85 10 00 00 85 1c 04 00 call 0x41c85
+536904050:      18 01 00 00 98 16 01 00 00 00 00 00 00 00 00 00 r1 = 0x11698 ll
+536904052:      85 10 00 00 ab 27 04 00 call 0x427ab
+536904053:      b7 01 00 00 d6 07 00 00 r1 = 0x7d6
+536904054:      85 10 00 00 89 0a 04 00 call 0x40a89
+536904055:      bf 01 00 00 00 00 00 00 r1 = r0
+536904056:      18 03 00 00 a0 2b 00 00 00 00 00 00 00 00 00 00 r3 = 0x2ba0 ll
+536904058:      b7 04 00 00 0c 00 00 00 r4 = 0xc
+536904059:      85 10 00 00 62 7f ff ff call -0x809e
+536904060:      95 00 00 00 00 00 00 00 exit
+536904061:      18 03 00 00 00 00 00 00 00 00 00 00 03 00 00 00 r3 = 0x300000000 ll
+536904063:      79 33 00 00 00 00 00 00 r3 = *(u64 *)(r3 + 0x0)
+536904064:      18 04 00 00 08 00 00 00 00 00 00 00 03 00 00 00 r4 = 0x300000008 ll
+536904066:      55 03 17 00 00 00 00 00 if r3 != 0x0 goto +0x17 <.text+0x40cd0>
+536904067:      bf 43 00 00 00 00 00 00 r3 = r4
+536904068:      0f 23 00 00 00 00 00 00 r3 += r2
+536904069:      b7 05 00 00 01 00 00 00 r5 = 0x1
+536904070:      3d 43 18 00 00 00 00 00 if r3 >= r4 goto +0x18 <.text+0x40cf8>
+536904071:      15 05 19 00 01 00 00 00 if r5 == 0x1 goto +0x19 <.text+0x40d08>
+536904072:      87 02 00 00 00 00 00 00 r2 = -r2
+536904073:      07 03 00 00 ff ff ff ff r3 += -0x1
+536904074:      5f 23 00 00 00 00 00 00 r3 &= r2
+536904075:      bf 32 00 00 00 00 00 00 r2 = r3
+536904076:      0f 12 00 00 00 00 00 00 r2 += r1
+536904077:      b7 00 00 00 00 00 00 00 r0 = 0x0
+536904078:      b7 04 00 00 01 00 00 00 r4 = 0x1
+536904079:      3d 32 14 00 00 00 00 00 if r2 >= r3 goto +0x14 <.text+0x40d20>
+536904080:      b7 01 00 00 ff ff ff ff r1 = -0x1
+536904081:      15 04 15 00 00 00 00 00 if r4 == 0x0 goto +0x15 <.text+0x40d38>
+536904082:      18 02 00 00 00 00 04 00 00 00 00 00 03 00 00 00 r2 = 0x300040000 ll
+536904084:      2d 21 04 00 00 00 00 00 if r1 > r2 goto +0x4 <.text+0x40cc8>
+536904085:      18 02 00 00 00 00 00 00 00 00 00 00 03 00 00 00 r2 = 0x300000000 ll
+536904087:      7b 12 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r1
+536904088:      bf 30 00 00 00 00 00 00 r0 = r3
+536904089:      95 00 00 00 00 00 00 00 exit
+536904090:      bf 34 00 00 00 00 00 00 r4 = r3
+536904091:      bf 43 00 00 00 00 00 00 r3 = r4
+536904092:      0f 23 00 00 00 00 00 00 r3 += r2
+536904093:      b7 05 00 00 01 00 00 00 r5 = 0x1
+536904094:      ad 43 e8 ff 00 00 00 00 if r3 < r4 goto -0x18 <.text+0x40c38>
+536904095:      b7 05 00 00 00 00 00 00 r5 = 0x0
+536904096:      55 05 e7 ff 01 00 00 00 if r5 != 0x1 goto -0x19 <.text+0x40c40>
+536904097:      18 01 00 00 a0 1b 01 00 00 00 00 00 00 00 00 00 r1 = 0x11ba0 ll
+536904099:      85 10 00 00 77 27 04 00 call 0x42777
+536904100:      b7 04 00 00 00 00 00 00 r4 = 0x0
+536904101:      b7 01 00 00 ff ff ff ff r1 = -0x1
+536904102:      55 04 eb ff 00 00 00 00 if r4 != 0x0 goto -0x15 <.text+0x40c90>
+536904103:      bf 21 00 00 00 00 00 00 r1 = r2
+536904104:      18 02 00 00 00 00 04 00 00 00 00 00 03 00 00 00 r2 = 0x300040000 ll
+536904106:      bd 21 ea ff 00 00 00 00 if r1 <= r2 goto -0x16 <.text+0x40ca8>
+536904107:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x40cc8>
+536904108:      95 00 00 00 00 00 00 00 exit
+536904109:      18 05 00 00 00 00 00 00 00 00 00 00 03 00 00 00 r5 = 0x300000000 ll
+536904111:      79 50 00 00 00 00 00 00 r0 = *(u64 *)(r5 + 0x0)
+536904112:      18 05 00 00 08 00 00 00 00 00 00 00 03 00 00 00 r5 = 0x300000008 ll
+536904114:      55 00 13 00 00 00 00 00 if r0 != 0x0 goto +0x13 <.text+0x40e30>
+536904115:      bf 56 00 00 00 00 00 00 r6 = r5
+MATCHES: 65
+
+====================================================================================================
+ADAPTER - OBJECT PREPARATION AND ALLOCATION
+PC RANGE: 537173051 - 537173075
+====================================================================================================
+537173051:      7a 0a 20 f0 08 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x8
+537173052:      7a 0a 18 f0 01 00 00 00 *(u64 *)(r10 - 0xfe8) = 0x1
+537173053:      7b 3a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r3
+537173054:      bf a1 00 00 00 00 00 00 r1 = r10
+537173055:      07 01 00 00 18 f0 ff ff r1 += -0xfe8
+537173056:      7b 1a 00 f0 00 00 00 00 *(u64 *)(r10 - 0x1000) = r1
+537173057:      6a 0a 10 f0 00 00 00 00 *(u16 *)(r10 - 0xff0) = 0x0
+537173058:      bf a1 00 00 00 00 00 00 r1 = r10
+537173059:      07 01 00 00 00 f0 ff ff r1 += -0x1000
+537173060:      85 10 00 00 19 00 00 00 call 0x19
+537173061:      85 10 00 00 18 00 00 00 call 0x18
+537173062:      85 10 00 00 10 00 00 00 call 0x10
+537173063:      bf 37 00 00 00 00 00 00 r7 = r3
+537173064:      bf 26 00 00 00 00 00 00 r6 = r2
+537173065:      bf 18 00 00 00 00 00 00 r8 = r1
+537173066:      85 10 00 00 22 ca fd ff call -0x235de
+537173067:      b7 01 00 00 18 00 00 00 r1 = 0x18
+537173068:      b7 02 00 00 08 00 00 00 r2 = 0x8
+537173069:      85 10 00 00 2f e5 fb ff call -0x41ad1
+537173070:      15 00 05 00 00 00 00 00 if r0 == 0x0 goto +0x5 <.text+0x24e2a0>
+537173071:      73 80 10 00 00 00 00 00 *(u8 *)(r0 + 0x10) = w8
+537173072:      7b 70 08 00 00 00 00 00 *(u64 *)(r0 + 0x8) = r7
+537173073:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537173074:      07 00 00 00 01 00 00 00 r0 += 0x1
+537173075:      95 00 00 00 00 00 00 00 exit
+MATCHES: 25
+
+====================================================================================================
+CREATEACCOUNT HELPER - DATA AND ACCOUNT METAS
+PC RANGE: 537170326 - 537170380
+====================================================================================================
+537170326:      bf 58 00 00 00 00 00 00 r8 = r5
+537170327:      bf 47 00 00 00 00 00 00 r7 = r4
+537170328:      bf 39 00 00 00 00 00 00 r9 = r3
+537170329:      bf 26 00 00 00 00 00 00 r6 = r2
+537170330:      7b 1a 88 f0 00 00 00 00 *(u64 *)(r10 - 0xf78) = r1
+537170331:      85 10 00 00 d1 d4 fd ff call -0x22b2f
+537170332:      b7 01 00 00 44 00 00 00 r1 = 0x44
+537170333:      b7 02 00 00 01 00 00 00 r2 = 0x1
+537170334:      85 10 00 00 de ef fb ff call -0x41022
+537170335:      15 00 2c 00 00 00 00 00 if r0 == 0x0 goto +0x2c <.text+0x248e60>
+537170336:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537170337:      79 62 18 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x18)
+537170338:      7b 20 18 00 00 00 00 00 *(u64 *)(r0 + 0x18) = r2
+537170339:      79 62 10 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x10)
+537170340:      7b 20 10 00 00 00 00 00 *(u64 *)(r0 + 0x10) = r2
+537170341:      79 62 08 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x8)
+537170342:      7b 20 08 00 00 00 00 00 *(u64 *)(r0 + 0x8) = r2
+537170343:      79 62 00 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x0)
+537170344:      7b 20 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r2
+537170345:      6a 00 20 00 01 01 00 00 *(u16 *)(r0 + 0x20) = 0x101
+537170346:      79 92 00 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x0)
+537170347:      7b 20 22 00 00 00 00 00 *(u64 *)(r0 + 0x22) = r2
+537170348:      79 92 08 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x8)
+537170349:      7b 20 2a 00 00 00 00 00 *(u64 *)(r0 + 0x2a) = r2
+537170350:      79 92 10 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x10)
+537170351:      7b 20 32 00 00 00 00 00 *(u64 *)(r0 + 0x32) = r2
+537170352:      79 92 18 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x18)
+537170353:      7b 20 3a 00 00 00 00 00 *(u64 *)(r0 + 0x3a) = r2
+537170354:      6a 00 42 00 01 01 00 00 *(u16 *)(r0 + 0x42) = 0x101
+537170355:      7b 0a 78 f0 00 00 00 00 *(u64 *)(r10 - 0xf88) = r0
+537170356:      7a 0a 80 f0 02 00 00 00 *(u64 *)(r10 - 0xf80) = 0x2
+537170357:      7a 0a 70 f0 02 00 00 00 *(u64 *)(r10 - 0xf90) = 0x2
+537170358:      7b 8a 38 f0 00 00 00 00 *(u64 *)(r10 - 0xfc8) = r8
+537170359:      7b 7a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r7
+537170360:      79 12 00 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x0)
+537170361:      7b 2a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r2
+537170362:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+537170363:      7b 2a 18 f0 00 00 00 00 *(u64 *)(r10 - 0xfe8) = r2
+537170364:      79 12 10 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x10)
+537170365:      7b 2a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r2
+537170366:      79 11 18 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x18)
+537170367:      7b 1a 28 f0 00 00 00 00 *(u64 *)(r10 - 0xfd8) = r1
+537170368:      18 01 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r1 = -0x8000000000000000 ll
+537170370:      7b 1a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r1
+537170371:      bf a3 00 00 00 00 00 00 r3 = r10
+537170372:      07 03 00 00 08 f0 ff ff r3 += -0xff8
+537170373:      bf a4 00 00 00 00 00 00 r4 = r10
+537170374:      07 04 00 00 70 f0 ff ff r4 += -0xf90
+537170375:      79 a1 88 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xf78)
+537170376:      18 02 00 00 20 29 00 00 00 00 00 00 00 00 00 00 r2 = 0x2920 ll
+537170378:      85 10 00 00 0e fc ff ff call -0x3f2
+537170379:      95 00 00 00 00 00 00 00 exit
+537170380:      b7 01 00 00 01 00 00 00 r1 = 0x1
+MATCHES: 53
+
+====================================================================================================
+ROUND20ZR COMPLETE - READ ONLY
+====================================================================================================
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
