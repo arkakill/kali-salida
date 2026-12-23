@@ -1,0 +1,1990 @@
+IN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cat > round20aag_payload_to_syscall.py <<'PY'
+> from pathlib import Path
+> import hashlib
+> import re
+> import sys
+>
+> SRC = Path("round20e_bpf_analysis/disassembly.txt")
+> EXPECTED = "3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055"
+>
+> raw = SRC.read_bytes()
+> sha = hashlib.sha256(raw).hexdigest()
+>
+> if sha != EXPECTED:
+>     sys.exit(f"[STOP] SHA256 inesperado: {sha}")
+>
+> lines = raw.decode("utf-8", errors="replace").splitlines()
+> parsed = []
+>
+> for line in lines:
+>     m = re.match(r"^\s*(\d+):", line)
+>     if m:
+>         parsed.append((int(m.group(1)), line))
+>
+> def call_target(pc, line):
+>     m = re.search(r"\bcall\s+(-?0x[0-9a-fA-F]+)", line)
+>     if not m:
+>         return None
+>     imm = int(m.group(1), 16)
+>     if abs(imm) > 0x1000000:
+>         return None
+>     return pc + 1 + imm
+>
+> def show_range(title, lo, hi):
+>     print("\n" + "=" * 95)
+>     print(title)
+>     print("=" * 95)
+>     for pc, line in parsed:
+>         if lo <= pc <= hi:
+>             print(line)
+>
+> print("=" * 95)
+> print("DAWN ROUND20AAG - PAYLOAD TO CPI SYSCALL")
+> print("=" * 95)
+> print("SHA256:", sha)
+> print("Instructions:", len(parsed))
+> print("READ ONLY - NO TRANSACTIONS")
+>
+> # A. Entradas y primeras operaciones del constructor.
+> show_range("A. BUILDER ENTRY", 537169369, 537169455)
+>
+> # B. Registros y memoria utilizados por el constructor.
+> print("\nB. BUILDER: ACCESOS A R3/R4 Y CAMPOS DE DATOS")
+> for pc, line in parsed:
+>     if 537169369 <= pc <= 537170325:
+>         if re.search(r"\(r3\s*[+-]|\(r4\s*[+-]|r3\s*=|r4\s*=", line):
+>             print(line)
+>
+> # C. Constantes de longitud y asignaciones a r8.
+> print("\nC. LONGITUDES / VALORES DE R8 EN EL BUILDER")
+> for pc, line in parsed:
+>     if 537169369 <= pc <= 537170325:
+>         if re.search(r"\br8\s*=|0x34|0x2b|0x33|0x35", line):
+>             print(line)
+>
+> # D. Llamadas directas del constructor con sus destinos.
+> print("\nD. LLAMADAS DIRECTAS DESDE EL CONSTRUCTOR")
+> for pc, line in parsed:
+>     if 537169369 <= pc <= 537170325 and "call" in line:
+>         target = call_target(pc, line)
+>         if target is not None:
+>             print(f"CALLSITE {pc} -> TARGET {target}: {line}")
+>
+> # E. Zona del wrapper que contiene sol_invoke_signed_rust.
+> show_range("E. WRAPPER AROUND sol_invoke_signed_rust", 537171790, 537171855)
+>
+> # F. Referencias directas a la zona del wrapper.
+> print("\nF. CALLERS INTO THE CPI WRAPPER REGION")
+> for pc, line in parsed:
+>     target = call_target(pc, line)
+>     if target is not None and 537171700 <= target <= 537171840:
+>         print(f"CALLSITE {pc} -> TARGET {target}: {line}")
+>
+> print("\n" + "=" * 95)
+> print("ROUND20AAG COMPLETE - READ ONLY")
+> print("=" * 95)
+> PY
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ set -o pipefail
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 -u round20aag_payload_to_syscall.py 2>&1 | tee round20aag_payload_to_syscall.txt
+===============================================================================================
+DAWN ROUND20AAG - PAYLOAD TO CPI SYSCALL
+===============================================================================================
+SHA256: 3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055
+Instructions: 295529
+READ ONLY - NO TRANSACTIONS
+
+===============================================================================================
+A. BUILDER ENTRY
+===============================================================================================
+537169369:      bf 19 00 00 00 00 00 00 r9 = r1
+537169370:      79 36 00 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x0)
+537169371:      c5 06 0f 00 00 00 00 00 if r6 s< 0x0 goto +0xf <.text+0x246f58>
+537169372:      b7 06 00 00 03 00 00 00 r6 = 0x3
+537169373:      d5 06 11 00 05 00 00 00 if r6 s<= 0x5 goto +0x11 <.text+0x246f78>
+537169374:      65 06 15 00 09 00 00 00 if r6 s> 0x9 goto +0x15 <.text+0x246fa0>
+537169375:      bf 61 00 00 00 00 00 00 r1 = r6
+537169376:      07 01 00 00 fa ff ff ff r1 += -0x6
+537169377:      a5 01 10 00 02 00 00 00 if r1 < 0x2 goto +0x10 <.text+0x246f90>
+537169378:      15 06 1c 00 08 00 00 00 if r6 == 0x8 goto +0x1c <.text+0x246ff8>
+537169379:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169380:      35 08 ea 02 d4 ff ff ff if r8 >= -0x2c goto +0x2ea <.text+0x248678>
+537169381:      bf 81 00 00 00 00 00 00 r1 = r8
+537169382:      07 01 00 00 2c 00 00 00 r1 += 0x2c
+537169383:      35 01 e7 02 f8 ff ff ff if r1 >= -0x8 goto +0x2e7 <.text+0x248678>
+537169384:      35 01 e6 02 d8 ff ff ff if r1 >= -0x28 goto +0x2e6 <.text+0x248678>
+537169385:      07 08 00 00 54 00 00 00 r8 += 0x54
+537169386:      05 00 cf 00 00 00 00 00 goto +0xcf <.text+0x2475d0>
+537169387:      18 01 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r1 = -0x8000000000000000 ll
+537169389:      af 16 00 00 00 00 00 00 r6 ^= r1
+537169390:      65 06 ef ff 05 00 00 00 if r6 s> 0x5 goto -0x11 <.text+0x246ef0>
+537169391:      65 06 0b 00 02 00 00 00 if r6 s> 0x2 goto +0xb <.text+0x246fd8>
+537169392:      15 06 15 00 00 00 00 00 if r6 == 0x0 goto +0x15 <.text+0x247030>
+537169393:      55 06 0d 00 01 00 00 00 if r6 != 0x1 goto +0xd <.text+0x246ff8>
+537169394:      b7 08 00 00 24 00 00 00 r8 = 0x24
+537169395:      05 00 13 00 00 00 00 00 goto +0x13 <.text+0x247038>
+537169396:      15 06 0c 00 0a 00 00 00 if r6 == 0xa goto +0xc <.text+0x247008>
+537169397:      55 06 07 00 0b 00 00 00 if r6 != 0xb goto +0x7 <.text+0x246fe8>
+537169398:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169399:      35 08 d7 02 ec ff ff ff if r8 >= -0x14 goto +0x2d7 <.text+0x248678>
+537169400:      07 08 00 00 34 00 00 00 r8 += 0x34
+537169401:      25 08 c0 00 1f 00 00 00 if r8 > 0x1f goto +0xc0 <.text+0x2475d0>
+537169402:      05 00 d4 02 00 00 00 00 goto +0x2d4 <.text+0x248678>
+537169403:      15 06 b6 00 03 00 00 00 if r6 == 0x3 goto +0xb6 <.text+0x247590>
+537169404:      55 06 02 00 04 00 00 00 if r6 != 0x4 goto +0x2 <.text+0x246ff8>
+537169405:      b7 08 00 00 04 00 00 00 r8 = 0x4
+537169406:      05 00 08 00 00 00 00 00 goto +0x8 <.text+0x247038>
+537169407:      b7 08 00 00 0c 00 00 00 r8 = 0xc
+537169408:      05 00 06 00 00 00 00 00 goto +0x6 <.text+0x247038>
+537169409:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169410:      35 08 cc 02 d4 ff ff ff if r8 >= -0x2c goto +0x2cc <.text+0x248678>
+537169411:      07 08 00 00 4c 00 00 00 r8 += 0x4c
+537169412:      25 08 b5 00 1f 00 00 00 if r8 > 0x1f goto +0xb5 <.text+0x2475d0>
+537169413:      05 00 c9 02 00 00 00 00 goto +0x2c9 <.text+0x248678>
+537169414:      b7 08 00 00 34 00 00 00 r8 = 0x34
+537169415:      7b 3a 18 f0 00 00 00 00 *(u64 *)(r10 - 0xfe8) = r3
+537169416:      7b 2a 28 f0 00 00 00 00 *(u64 *)(r10 - 0xfd8) = r2
+537169417:      7b 4a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r4
+537169418:      85 10 00 00 62 d8 fd ff call -0x2279e
+537169419:      b7 07 00 00 01 00 00 00 r7 = 0x1
+537169420:      bf 81 00 00 00 00 00 00 r1 = r8
+537169421:      b7 02 00 00 01 00 00 00 r2 = 0x1
+537169422:      85 10 00 00 6e f3 fb ff call -0x40c92
+537169423:      15 00 ac 00 00 00 00 00 if r0 == 0x0 goto +0xac <.text+0x2475e0>
+537169424:      7b 0a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r0
+537169425:      7b 8a 00 f0 00 00 00 00 *(u64 *)(r10 - 0x1000) = r8
+537169426:      d5 06 22 00 05 00 00 00 if r6 s<= 0x5 goto +0x22 <.text+0x2471a8>
+537169427:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169428:      d5 06 41 00 08 00 00 00 if r6 s<= 0x8 goto +0x41 <.text+0x2472b0>
+537169429:      65 06 63 00 0a 00 00 00 if r6 s> 0xa goto +0x63 <.text+0x2473c8>
+537169430:      7b 9a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r9
+537169431:      55 06 59 01 09 00 00 00 if r6 != 0x9 goto +0x159 <.text+0x247b88>
+537169432:      62 00 00 00 09 00 00 00 *(u32 *)(r0 + 0x0) = 0x9
+537169433:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169434:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169435:      bf 38 00 00 00 00 00 00 r8 = r3
+537169436:      07 08 00 00 20 00 00 00 r8 += 0x20
+537169437:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169438:      bf 81 00 00 00 00 00 00 r1 = r8
+537169439:      0f 61 00 00 00 00 00 00 r1 += r6
+537169440:      71 19 00 00 00 00 00 00 w9 = *(u8 *)(r1 + 0x0)
+537169441:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169442:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247158>
+537169443:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169444:      0f 71 00 00 00 00 00 00 r1 += r7
+537169445:      73 91 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w9
+537169446:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169447:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169448:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169449:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x2470f0>
+537169450:      05 00 63 01 00 00 00 00 goto +0x163 <.text+0x247c70>
+537169451:      bf a1 00 00 00 00 00 00 r1 = r10
+537169452:      07 01 00 00 00 f0 ff ff r1 += -0x1000
+537169453:      bf 72 00 00 00 00 00 00 r2 = r7
+537169454:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169455:      b7 04 00 00 01 00 00 00 r4 = 0x1
+
+B. BUILDER: ACCESOS A R3/R4 Y CAMPOS DE DATOS
+537169370:      79 36 00 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x0)
+537169379:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169398:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169409:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169427:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169454:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169455:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169458:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169461:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169487:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169488:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169491:      bf 73 00 00 00 00 00 00 r3 = r7
+537169518:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169519:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169522:      bf 73 00 00 00 00 00 00 r3 = r7
+537169533:      79 36 20 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x20)
+537169541:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169542:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169555:      bf 83 00 00 00 00 00 00 r3 = r8
+537169557:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169579:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169580:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169583:      bf 73 00 00 00 00 00 00 r3 = r7
+537169586:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169621:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169622:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169625:      bf 73 00 00 00 00 00 00 r3 = r7
+537169631:      79 36 28 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x28)
+537169639:      79 36 30 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x30)
+537169665:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169666:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169669:      bf 73 00 00 00 00 00 00 r3 = r7
+537169695:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169696:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169699:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169704:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169705:      79 32 08 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x8)
+537169720:      bf 83 00 00 00 00 00 00 r3 = r8
+537169722:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169726:      79 38 38 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x38)
+537169735:      79 36 40 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x40)
+537169761:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169762:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169765:      bf 73 00 00 00 00 00 00 r3 = r7
+537169771:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169799:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169800:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169803:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169808:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169809:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169824:      bf 83 00 00 00 00 00 00 r3 = r8
+537169826:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169830:      79 38 40 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x40)
+537169856:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169857:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169860:      bf 73 00 00 00 00 00 00 r3 = r7
+537169867:      18 03 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r3 = -0x8000000000000000 ll
+537169870:      79 a4 28 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfd8)
+537169871:      79 43 18 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x18)
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169893:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169907:      bf 83 00 00 00 00 00 00 r3 = r8
+537169909:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169931:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537169932:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169935:      bf 73 00 00 00 00 00 00 r3 = r7
+537169941:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169944:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169952:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537169953:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169960:      bf a3 00 00 00 00 00 00 r3 = r10
+537169965:      18 04 00 00 c0 48 01 00 00 00 00 00 00 00 00 00 r4 = 0x148c0 ll
+537169973:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537169974:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169977:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169984:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537169985:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537169988:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537169995:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537169996:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170000:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170007:      bf 83 00 00 00 00 00 00 r3 = r8
+537170008:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170019:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170020:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170023:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170029:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170030:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170033:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170039:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170040:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170043:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170051:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170052:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170056:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170063:      bf 83 00 00 00 00 00 00 r3 = r8
+537170064:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170074:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170075:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170079:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170086:      bf 83 00 00 00 00 00 00 r3 = r8
+537170087:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170097:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170098:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170101:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170108:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170109:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170113:      79 a3 18 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xfe8)
+537170120:      bf 83 00 00 00 00 00 00 r3 = r8
+537170121:      b7 04 00 00 01 00 00 00 r4 = 0x1
+537170136:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170140:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170141:      bf 34 00 00 00 00 00 00 r4 = r3
+537170145:      18 04 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r4 = -0x8000000000000000 ll
+537170147:      bf 13 00 00 00 00 00 00 r3 = r1
+537170149:      bf 34 00 00 00 00 00 00 r4 = r3
+537170155:      bf 13 00 00 00 00 00 00 r3 = r1
+537170161:      79 73 00 00 00 00 00 00 r3 = *(u64 *)(r7 + 0x0)
+537170162:      15 03 04 00 00 00 00 00 if r3 == 0x0 goto +0x4 <.text+0x2487b8>
+537170168:      79 74 08 00 00 00 00 00 r4 = *(u64 *)(r7 + 0x8)
+537170169:      15 04 06 00 00 00 00 00 if r4 == 0x0 goto +0x6 <.text+0x248800>
+537170170:      79 73 10 00 00 00 00 00 r3 = *(u64 *)(r7 + 0x10)
+537170178:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170181:      bf 13 00 00 00 00 00 00 r3 = r1
+537170184:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537170201:      79 63 08 00 00 00 00 00 r3 = *(u64 *)(r6 + 0x8)
+537170203:      bf 24 00 00 00 00 00 00 r4 = r2
+537170211:      bf 74 00 00 00 00 00 00 r4 = r7
+537170230:      79 63 08 00 00 00 00 00 r3 = *(u64 *)(r6 + 0x8)
+537170234:      bf 74 00 00 00 00 00 00 r4 = r7
+537170253:      bf 43 00 00 00 00 00 00 r3 = r4
+537170254:      b7 04 00 00 00 00 00 00 r4 = 0x0
+537170261:      79 a3 08 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xff8)
+537170271:      bf 84 00 00 00 00 00 00 r4 = r8
+537170288:      bf 03 00 00 00 00 00 00 r3 = r0
+537170290:      79 a3 08 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xff8)
+537170311:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170321:      b7 03 00 00 08 00 00 00 r3 = 0x8
+
+C. LONGITUDES / VALORES DE R8 EN EL BUILDER
+537169379:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169394:      b7 08 00 00 24 00 00 00 r8 = 0x24
+537169398:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169400:      07 08 00 00 34 00 00 00 r8 += 0x34
+537169405:      b7 08 00 00 04 00 00 00 r8 = 0x4
+537169407:      b7 08 00 00 0c 00 00 00 r8 = 0xc
+537169409:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169414:      b7 08 00 00 34 00 00 00 r8 = 0x34
+537169435:      bf 38 00 00 00 00 00 00 r8 = r3
+537169490:      85 10 00 00 b8 02 00 00 call 0x2b8
+537169541:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169552:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x2474b0>
+537169586:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169676:      bf 38 00 00 00 00 00 00 r8 = r3
+537169704:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169717:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x2479d8>
+537169726:      79 38 38 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x38)
+537169780:      bf 38 00 00 00 00 00 00 r8 = r3
+537169808:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169821:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x247d18>
+537169830:      79 38 40 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x40)
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169904:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x247fb0>
+537169964:      b7 02 00 00 2b 00 00 00 r2 = 0x2b
+537170164:      bf 28 00 00 00 00 00 00 r8 = r2
+537170256:      bf 08 00 00 00 00 00 00 r8 = r0
+537170277:      15 08 11 00 00 00 00 00 if r8 == 0x0 goto +0x11 <.text+0x248bb8>
+
+D. LLAMADAS DIRECTAS DESDE EL CONSTRUCTOR
+CALLSITE 537169418 -> TARGET 537028205: 537169418:      85 10 00 00 62 d8 fd ff call -0x2279e
+CALLSITE 537169422 -> TARGET 536904061: 537169422:      85 10 00 00 6e f3 fb ff call -0x40c92
+CALLSITE 537169457 -> TARGET 537170187: 537169457:      85 10 00 00 d9 02 00 00 call 0x2d9
+CALLSITE 537169490 -> TARGET 537170187: 537169490:      85 10 00 00 b8 02 00 00 call 0x2b8
+CALLSITE 537169521 -> TARGET 537170187: 537169521:      85 10 00 00 99 02 00 00 call 0x299
+CALLSITE 537169556 -> TARGET 537178049: 537169556:      85 10 00 00 2c 21 00 00 call 0x212c
+CALLSITE 537169582 -> TARGET 537170187: 537169582:      85 10 00 00 5c 02 00 00 call 0x25c
+CALLSITE 537169598 -> TARGET 537173495: 537169598:      85 10 00 00 38 0f 00 00 call 0xf38
+CALLSITE 537169624 -> TARGET 537170187: 537169624:      85 10 00 00 32 02 00 00 call 0x232
+CALLSITE 537169668 -> TARGET 537170187: 537169668:      85 10 00 00 06 02 00 00 call 0x206
+CALLSITE 537169698 -> TARGET 537170187: 537169698:      85 10 00 00 e8 01 00 00 call 0x1e8
+CALLSITE 537169721 -> TARGET 537178049: 537169721:      85 10 00 00 87 20 00 00 call 0x2087
+CALLSITE 537169764 -> TARGET 537170187: 537169764:      85 10 00 00 a6 01 00 00 call 0x1a6
+CALLSITE 537169802 -> TARGET 537170187: 537169802:      85 10 00 00 80 01 00 00 call 0x180
+CALLSITE 537169825 -> TARGET 537178049: 537169825:      85 10 00 00 1f 20 00 00 call 0x201f
+CALLSITE 537169859 -> TARGET 537170187: 537169859:      85 10 00 00 47 01 00 00 call 0x147
+CALLSITE 537169908 -> TARGET 537178049: 537169908:      85 10 00 00 cc 1f 00 00 call 0x1fcc
+CALLSITE 537169934 -> TARGET 537170187: 537169934:      85 10 00 00 fc 00 00 00 call 0xfc
+CALLSITE 537169955 -> TARGET 537170187: 537169955:      85 10 00 00 e7 00 00 00 call 0xe7
+CALLSITE 537169969 -> TARGET 537175588: 537169969:      85 10 00 00 f2 15 00 00 call 0x15f2
+CALLSITE 537169976 -> TARGET 537170187: 537169976:      85 10 00 00 d2 00 00 00 call 0xd2
+CALLSITE 537169987 -> TARGET 537170187: 537169987:      85 10 00 00 c7 00 00 00 call 0xc7
+CALLSITE 537169998 -> TARGET 537170187: 537169998:      85 10 00 00 bc 00 00 00 call 0xbc
+CALLSITE 537170010 -> TARGET 537170187: 537170010:      85 10 00 00 b0 00 00 00 call 0xb0
+CALLSITE 537170022 -> TARGET 537170187: 537170022:      85 10 00 00 a4 00 00 00 call 0xa4
+CALLSITE 537170032 -> TARGET 537170187: 537170032:      85 10 00 00 9a 00 00 00 call 0x9a
+CALLSITE 537170042 -> TARGET 537170187: 537170042:      85 10 00 00 90 00 00 00 call 0x90
+CALLSITE 537170054 -> TARGET 537170187: 537170054:      85 10 00 00 84 00 00 00 call 0x84
+CALLSITE 537170066 -> TARGET 537170187: 537170066:      85 10 00 00 78 00 00 00 call 0x78
+CALLSITE 537170077 -> TARGET 537170187: 537170077:      85 10 00 00 6d 00 00 00 call 0x6d
+CALLSITE 537170089 -> TARGET 537170187: 537170089:      85 10 00 00 61 00 00 00 call 0x61
+CALLSITE 537170100 -> TARGET 537170187: 537170100:      85 10 00 00 56 00 00 00 call 0x56
+CALLSITE 537170111 -> TARGET 537170187: 537170111:      85 10 00 00 4b 00 00 00 call 0x4b
+CALLSITE 537170123 -> TARGET 537170187: 537170123:      85 10 00 00 3f 00 00 00 call 0x3f
+CALLSITE 537170129 -> TARGET 537176347: 537170129:      85 10 00 00 49 18 00 00 call 0x1849
+CALLSITE 537170133 -> TARGET 537170139: 537170133:      85 10 00 00 05 00 00 00 call 0x5
+CALLSITE 537170137 -> TARGET 536904108: 537170137:      85 10 00 00 d2 f0 fb ff call -0x40f2e
+CALLSITE 537170174 -> TARGET 536904108: 537170174:      85 10 00 00 ad f0 fb ff call -0x40f53
+CALLSITE 537170185 -> TARGET 536904108: 537170185:      85 10 00 00 a2 f0 fb ff call -0x40f5e
+CALLSITE 537170213 -> TARGET 537170246: 537170213:      85 10 00 00 20 00 00 00 call 0x20
+CALLSITE 537170220 -> TARGET 537173495: 537170220:      85 10 00 00 ca 0c 00 00 call 0xcca
+CALLSITE 537170223 -> TARGET 537173495: 537170223:      85 10 00 00 c7 0c 00 00 call 0xcc7
+CALLSITE 537170236 -> TARGET 537170246: 537170236:      85 10 00 00 09 00 00 00 call 0x9
+CALLSITE 537170245 -> TARGET 537173495: 537170245:      85 10 00 00 b1 0c 00 00 call 0xcb1
+CALLSITE 537170255 -> TARGET 537181680: 537170255:      85 10 00 00 a0 2c 00 00 call 0x2ca0
+CALLSITE 537170272 -> TARGET 536904109: 537170272:      85 10 00 00 4c f0 fb ff call -0x40fb4
+CALLSITE 537170279 -> TARGET 537028205: 537170279:      85 10 00 00 05 d5 fd ff call -0x22afb
+CALLSITE 537170282 -> TARGET 536904061: 537170282:      85 10 00 00 12 f0 fb ff call -0x40fee
+CALLSITE 537170312 -> TARGET 536904108: 537170312:      85 10 00 00 23 f0 fb ff call -0x40fdd
+CALLSITE 537170322 -> TARGET 536904108: 537170322:      85 10 00 00 19 f0 fb ff call -0x40fe7
+
+===============================================================================================
+E. WRAPPER AROUND sol_invoke_signed_rust
+===============================================================================================
+537171790:      79 35 18 00 00 00 00 00 r5 = *(u64 *)(r3 + 0x18)
+537171791:      7b 54 18 00 00 00 00 00 *(u64 *)(r4 + 0x18) = r5
+537171792:      79 35 10 00 00 00 00 00 r5 = *(u64 *)(r3 + 0x10)
+537171793:      7b 54 10 00 00 00 00 00 *(u64 *)(r4 + 0x10) = r5
+537171794:      79 35 08 00 00 00 00 00 r5 = *(u64 *)(r3 + 0x8)
+537171795:      7b 54 08 00 00 00 00 00 *(u64 *)(r4 + 0x8) = r5
+537171796:      79 33 00 00 00 00 00 00 r3 = *(u64 *)(r3 + 0x0)
+537171797:      7b 34 00 00 00 00 00 00 *(u64 *)(r4 + 0x0) = r3
+537171798:      07 01 00 00 22 00 00 00 r1 += 0x22
+537171799:      07 02 00 00 ff ff ff ff r2 += -0x1
+537171800:      55 02 ee ff 00 00 00 00 if r2 != 0x0 goto -0x12 <.text+0x24ba38>
+537171801:      79 a8 58 f0 00 00 00 00 r8 = *(u64 *)(r10 - 0xfa8)
+537171802:      b7 02 00 00 01 00 00 00 r2 = 0x1
+537171803:      79 76 28 00 00 00 00 00 r6 = *(u64 *)(r7 + 0x28)
+537171804:      15 06 0f 00 00 00 00 00 if r6 == 0x0 goto +0xf <.text+0x24bb60>
+537171805:      79 71 20 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x20)
+537171806:      7b 1a 88 f0 00 00 00 00 *(u64 *)(r10 - 0xf78) = r1
+537171807:      85 10 00 00 0d cf fd ff call -0x230f3
+537171808:      bf 61 00 00 00 00 00 00 r1 = r6
+537171809:      b7 02 00 00 01 00 00 00 r2 = 0x1
+537171810:      85 10 00 00 1a ea fb ff call -0x415e6
+537171811:      15 00 34 00 00 00 00 00 if r0 == 0x0 goto +0x34 <.text+0x24bcc0>
+537171812:      bf 01 00 00 00 00 00 00 r1 = r0
+537171813:      bf 08 00 00 00 00 00 00 r8 = r0
+537171814:      79 a2 88 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xf78)
+537171815:      bf 63 00 00 00 00 00 00 r3 = r6
+537171816:      85 10 00 00 58 18 00 00 call 0x1858
+537171817:      bf 82 00 00 00 00 00 00 r2 = r8
+537171818:      79 a0 60 f0 00 00 00 00 r0 = *(u64 *)(r10 - 0xfa0)
+537171819:      79 a8 58 f0 00 00 00 00 r8 = *(u64 *)(r10 - 0xfa8)
+537171820:      07 07 00 00 30 00 00 00 r7 += 0x30
+537171821:      7b 6a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r6
+537171822:      7b 6a 28 f0 00 00 00 00 *(u64 *)(r10 - 0xfd8) = r6
+537171823:      7b 2a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r2
+537171824:      7b 0a 18 f0 00 00 00 00 *(u64 *)(r10 - 0xfe8) = r0
+537171825:      7b 0a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r0
+537171826:      7b 9a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r9
+537171827:      79 71 00 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x0)
+537171828:      7b 1a 38 f0 00 00 00 00 *(u64 *)(r10 - 0xfc8) = r1
+537171829:      79 71 08 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x8)
+537171830:      7b 1a 40 f0 00 00 00 00 *(u64 *)(r10 - 0xfc0) = r1
+537171831:      79 71 10 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x10)
+537171832:      7b 1a 48 f0 00 00 00 00 *(u64 *)(r10 - 0xfb8) = r1
+537171833:      79 71 18 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x18)
+537171834:      7b 1a 50 f0 00 00 00 00 *(u64 *)(r10 - 0xfb0) = r1
+537171835:      bf a1 00 00 00 00 00 00 r1 = r10
+537171836:      07 01 00 00 08 f0 ff ff r1 += -0xff8
+537171837:      79 a2 78 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xf88)
+537171838:      79 a3 70 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xf90)
+537171839:      79 a4 68 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xf98)
+537171840:      79 a5 80 f0 00 00 00 00 r5 = *(u64 *)(r10 - 0xf80)
+537171841:      85 00 00 00 92 90 44 d7 call -0x28bb6f6e
+537171842:      15 00 0f 00 00 00 00 00 if r0 == 0x0 goto +0xf <.text+0x24bc90>
+537171843:      bf 81 00 00 00 00 00 00 r1 = r8
+537171844:      bf 02 00 00 00 00 00 00 r2 = r0
+537171845:      85 10 00 00 fd 00 00 00 call 0xfd
+537171846:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537171847:      15 02 04 00 00 00 00 00 if r2 == 0x0 goto +0x4 <.text+0x24bc60>
+537171848:      27 02 00 00 22 00 00 00 r2 *= 0x22
+537171849:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537171850:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537171851:      85 10 00 00 20 ea fb ff call -0x415e0
+537171852:      79 a2 28 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xfd8)
+537171853:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x24bc88>
+537171854:      79 a1 20 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfe0)
+537171855:      b7 03 00 00 01 00 00 00 r3 = 0x1
+
+F. CALLERS INTO THE CPI WRAPPER REGION
+CALLSITE 537170590 -> TARGET 537171758: 537170590:      85 10 00 00 8f 04 00 00 call 0x48f
+CALLSITE 537170611 -> TARGET 537171756: 537170611:      85 10 00 00 78 04 00 00 call 0x478
+CALLSITE 537170626 -> TARGET 537171742: 537170626:      85 10 00 00 5b 04 00 00 call 0x45b
+CALLSITE 537170655 -> TARGET 537171742: 537170655:      85 10 00 00 3e 04 00 00 call 0x43e
+CALLSITE 537170669 -> TARGET 537171742: 537170669:      85 10 00 00 30 04 00 00 call 0x430
+CALLSITE 537170716 -> TARGET 537171716: 537170716:      85 10 00 00 e7 03 00 00 call 0x3e7
+CALLSITE 537170785 -> TARGET 537171716: 537170785:      85 10 00 00 a2 03 00 00 call 0x3a2
+CALLSITE 537170802 -> TARGET 537171742: 537170802:      85 10 00 00 ab 03 00 00 call 0x3ab
+
+===============================================================================================
+ROUND20AAG COMPLETE - READ ONLY
+===============================================================================================
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cat > round20aag_createaccount_payload_fields.py <<'PY'
+> #!/usr/bin/env python3
+> import hashlib
+> import re
+> import sys
+> from pathlib import Path
+>
+> SRC = Path("round20e_bpf_analysis/disassembly.txt")
+> EXPECTED_SHA = "3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055"
+>
+> if not SRC.is_file():
+>     sys.exit(f"[ERROR] No encuentro {SRC}")
+>
+-> raw = SRC.read_bytes()
+> sha = hashlib.sha256(raw).hexdigest()
+-->
+> if sha != EXPECTED_SHA:
+>     sys.exit(f"[STOP] SHA256 inesperado: {sha}")
+>
+> instructions = []
+>
+> for line in raw.decode("utf-8", errors="replace").splitlines():
+>     m = re.match(r"^\s*(\d+):\s*(.*)$", line)
+>     if m:
+>         instructions.append((int(m.group(1)), m.group(2), line))
+>
+> def show_context(index, before=3, after=6):
+>     lo = max(0, index - before)
+>     hi = min(len(instructions), index + after + 1)
+>     for _, _, line in instructions[lo:hi]:
+>         print(line)
+>
+> def show_range(low, high, title):
+>     print("\n" + "=" * 100)
+>     print(title)
+>     print(f"PC RANGE: {low}-{high}")
+>     print("=" * 100)
+>     found = False
+>     for pc, _, line in instructions:
+>         if low <= pc <= high:
+>             print(line)
+>             found = True
+>     if not found:
+>         print("[NO INSTRUCTIONS FOUND IN THIS RANGE]")
+>
+> def search_asm(low, high, pattern, title, before=3, after=6, max_hits=120):
+>     pat = re.compile(pattern)
+)
+
+# --->     hits = []
+-->
+>     for i, (pc, asm, _) in enumerate(instructions):
+>         if low <= pc <= high and pat.search(asm):
+>             hits.append(i)
+>
+>     print("\n" + "=" * 100)
+>     print(title)
+>     print(f"PC RANGE: {low}-{high}")
+>     print(f"PATTERN: {pattern}")
+>     print(f"HITS: {len(hits)}")
+>     print("=" * 100)
+>
+>     for idx in hits[:max_hits]:
+>         print(f"--- HIT PC {instructions[idx][0]} ---")
+>         show_context(idx, before, after)
+>
+6|32|64)>     if len(hits) > max_hits:
+>         print(f"[TRUNCATED] {len(hits) - max_hits} hits not shown")
+>
+> def search_buffer_writes(low, high, title, max_offset=0x44, max_hits=250):
+>     pat = re.compile(
+>         r"\*\(u(?:8|16|32|64) \*\)\(r(\d+) \+ (0x[0-9a-fA-F]+|\d+)\) ="
+>     )
+>     hits = []
+>
+r>     for i, (pc, asm, _) in enumerate(instructions):
+>         if low <= pc <= high:
+>             m = pat.search(asm)
+>             if m:
+>                 reg = int(m.group(1))
+>                 off = int(m.group(2), 0)
+>
+>                 # Descartamos writes al stack frame (r10) y quedamos solo
+>                 # writes a buffers con offsets pequenos compatibles con payload.
+>                 if reg != 10 and 0 <= off <= max_offset:
+>                     hits.append((i, reg, off))
+>
+>     print("\n" + "=" * 100)
+>     print(title)
+>     print(f"PC RANGE: {low}-{high}")
+>     print(f"HITS: {len(hits)}")
+>     print("=" * 100)
+>
+ >     for idx, reg, off in hits[:max_hits]:
+>         print(f"--- WRITE PC {instructions[idx][0]} | r{reg}+0x{off:x} ---")
+>         show_context(idx, 3, 6)
+>
+>     if len(hits) > max_hits:
+>         print(f"[TRUNCATED] {len(hits) - max_hits} hits not shown")
+>
+> # ---------------------------------------------------------------------------
+> # Rangos conocidos / utiles para esta ronda
+> # ---------------------------------------------------------------------------
+> CALLER1_RENT_LOW = 536967115
+> CALLER1_RENT_HIGH = 536967155
+>
+> CALLER34_LOW = 537167594
+> CALLER34_HIGH = 537167615
+>
+> BUILDER_LOW = 537169369
+> BUILDER_HIGH = 537170325
+>
+-> CREATEACCOUNT_HELPER_LOW = 537170326
+> CREATEACCOUNT_HELPER_HIGH = 537170379
+>
+H> POST_HELPER_LOW = 537170380
+> POST_HELPER_HIGH = 537171900
+>
+ > SYSCALL_CPI_PC = 537171841
+> SYSCALL_RENT_PC = 537171008
+>
+> print("=" * 100)
+> print("DAWN ROUND20AAG - CREATEACCOUNT PAYLOAD FIELD TRACE")
+> print("=" * 100)
+t> print("READ ONLY - NO TRANSACTIONS")
+> print("MODE: static trace of lamports / space / owner candidates")
+> print(f"Instructions parsed: {len(instructions)}")
+> print(f"Disassembly SHA256: {sha}")
+>
+> # ---------------------------------------------------------------------------
+> # 1. Caller1: final de calculo y entrega de argumentos
+> # ---------------------------------------------------------------------------
+> show_range(
+>     CALLER1_RENT_LOW,
+>     CALLER1_RENT_HIGH,
+>     "1. CALLER1 - FINAL DE CALCULO Y ARGUMENTOS A CREATEACCOUNT HELPER"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 2. Caller34: segunda entrega de argumentos
+> # ---------------------------------------------------------------------------
+> show_range(
+>     CALLER34_LOW,
+>     CALLER34_HIGH,
+>     "2. CALLER34 - SEGUNDA ENTREGA DE ARGUMENTOS A CREATEACCOUNT HELPER"
+> )
+->
+> # ---------------------------------------------------------------------------
+> # 3. Helper CreateAccount completo
+> # ---------------------------------------------------------------------------
+> show_range(
+>     CREATEACCOUNT_HELPER_LOW,
+>     CREATEACCOUNT_HELPER_HIGH,
+>     "3. CREATEACCOUNT HELPER 537170326-537170379"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 4. Loads desde r3 en el builder
+> #
+> # El helper pasa:
+> #   r3 = r10 - 0xff8
+> #
+> # Layout relativo candidato:
+> #   r3 + 0x00 -> marcador i64::MIN
+> #   r3 + 0x08 -> owner word 0
+> #   r3 + 0x10 -> owner word 1
+"> #   r3 + 0x18 -> owner word 2
+> #   r3 + 0x20 -> owner word 3
+> #   r3 + 0x28 -> candidato lamports
+> #   r3 + 0x30 -> candidato space
+> # ---------------------------------------------------------------------------
+> search_asm(
+4>     BUILDER_LOW,
+>     BUILDER_HIGH,
+>     r"\*\(u(?:8|16|32|64) \*\)\(r3 \+ 0x0{0,2}(?:8|10|18|20|28|30)\)",
+>     "4. BUILDER - LOADS DESDE r3 (owner/lamports/space candidates)"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 5. Loads desde r4 en el builder
+> #
+> # El helper pasa:
+> #   r4 = r10 - 0xf90
+> #
+> # Campos probables:
+> #   r4 + 0x08 -> puntero a AccountMeta array
+> #   r4 + 0x10 -> cantidad de cuentas
+> #   r4 + 0x18 -> otro campo de estructura
+> # ---------------------------------------------------------------------------
+> search_asm(
+ COMPLETE - >     BUILDER_LOW,
+>     BUILDER_HIGH,
+>     r"\*\(u(?:8|16|32|64) \*\)\(r4 \+ 0x0{0,2}(?:8|10|18|20)\)",
+>     "5. BUILDER - LOADS DESDE r4 (accounts metadata candidates)"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 6. Escrituras a buffers con offsets pequenos dentro del builder
+> #
+> # Objetivo: localizar donde se serializan:
+> #   discriminante (4 bytes)
+> #   lamports      (8 bytes)
+> #   space         (8 bytes)
+> #   owner         (32 bytes)
+> # ---------------------------------------------------------------------------
+> search_buffer_writes(
+>     BUILDER_LOW,
+>     BUILDER_HIGH,
+>     "6. BUILDER - ESCRITURAS A BUFFER (offset <= 0x44)",
+>     max_offset=0x44,
+>     max_hits=250
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 7. Escrituras explicitas de discriminante cero
+> # ---------------------------------------------------------------------------
+> search_asm(
+>     BUILDER_LOW,
+>     BUILDER_HIGH,
+>     r"\*\(u32 \*\)\(r\d+ \+ 0x0{1,2}\) = 0x0",
+>     "7. BUILDER - POSIBLE DISCRIMINANTE 0 (CreateAccount)"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 8. Trazas del valor 0x27ff (10239)
+> # ---------------------------------------------------------------------------
+> search_asm(
+>     CALLER1_RENT_LOW,
+>     POST_HELPER_HIGH,
+>     r"0x27ff",
+>     "8. TRAZA DE 0x27ff (10239) EN CALLER1 / HELPER / POST-HELPER"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 9. Trazas del valor 0x3e230 (254512)
+> # ---------------------------------------------------------------------------
+> search_asm(
+>     CALLER1_RENT_LOW,
+>     POST_HELPER_HIGH,
+>     r"0x3e230",
+>     "9. TRAZA DE 0x3e230 (254512) EN CALLER1 / HELPER / POST-HELPER"
+> )
+>
+> # ---------------------------------------------------------------------------
+> # 10. Contexto de syscall sol_get_rent_sysvar
+> # ---------------------------------------------------------------------------
+> for i, (pc, _, _) in enumerate(instructions):
+>     if pc == SYSCALL_RENT_PC:
+>         print("\n" + "=" * 100)
+>         print("10. CONTEXTO sol_get_rent_sysvar")
+>         print(f"PC: {pc}")
+>         print("=" * 100)
+>         show_context(i, 10, 12)
+>         break
+>
+> # ---------------------------------------------------------------------------
+> # 11. Contexto de syscall sol_invoke_signed_rust
+> # ---------------------------------------------------------------------------
+> for i, (pc, _, _) in enumerate(instructions):
+>     if pc == SYSCALL_CPI_PC:
+>         print("\n" + "=" * 100)
+>         print("11. CONTEXTO sol_invoke_signed_rust")
+>         print(f"PC: {pc}")
+>         print("=" * 100)
+>         show_context(i, 12, 12)
+>         break
+>
+> # ---------------------------------------------------------------------------
+> # 12. Optional ELF header scan (si hay .so visible)
+> # ---------------------------------------------------------------------------
+> print("\n" + "=" * 100)
+> print("12. OPTIONAL ELF HEADER SCAN")
+> print("=" * 100)
+>
+> candidates = []
+>
+> for pattern in ["*.so", "round20e_bpf_analysis/*.so", "../*.so", "../../*.so"]:
+>     candidates.extend(Path(".").glob(pattern))
+>
+> seen = set()
+> found_elf = False
+>
+> for p in candidates:
+>     try:
+>         rp = p.resolve()
+>     except Exception:
+>         continue
+>
+>     if rp in seen:
+>         continue
+>
+>     seen.add(rp)
+>
+>     try:
+>         with open(rp, "rb") as f:
+>             header = f.read(64)
+>     except Exception:
+>         continue
+>
+>     if len(header) < 52:
+>         continue
+>
+>     if header[:4] != b"\x7fELF":
+>         continue
+>
+>     found_elf = True
+>
+>     ei_class = header[4]
+>     ei_data = header[5]
+>     e_type = int.from_bytes(header[16:18], "little")
+>     e_machine = int.from_bytes(header[18:20], "little")
+>     e_flags = int.from_bytes(header[48:52], "little")
+>
+>     print(f"FILE: {rp}")
+>     print(f"  ei_class: {ei_class} (2 = ELF64)")
+>     print(f"  ei_data:  {ei_data} (1 = little-endian)")
+>     print(f"  e_type:   {e_type}")
+>     print(f"  e_machine:{e_machine}")
+>     print(f"  e_flags:  {e_flags} (0x{e_flags:x})")
+>
+> if not found_elf:
+>     print("[NO ELF .so FOUND IN NEARBY PATHS]")
+>
+> print("\n" + "=" * 100)
+> print("ROUND20AAG COMPLETE - READ ONLY - NO TRANSACTIONS")
+> print("=" * 100)
+> PY
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ set -o pipefail
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ OUT="round20aag_createaccount_payload_fields.txt"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$OUT" ]; do
+>     OUT="round20aag_createaccount_payload_fields_${N}.txt"
+>     N=$((N + 1))
+> done
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 -u round20aag_createaccount_payload_fields.py 2>&1 | tee "$OUT"
+====================================================================================================
+DAWN ROUND20AAG - CREATEACCOUNT PAYLOAD FIELD TRACE
+====================================================================================================
+READ ONLY - NO TRANSACTIONS
+MODE: static trace of lamports / space / owner candidates
+Instructions parsed: 295529
+Disassembly SHA256: 3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055
+
+====================================================================================================
+1. CALLER1 - FINAL DE CALCULO Y ARGUMENTOS A CREATEACCOUNT HELPER
+PC RANGE: 536967115-536967155
+====================================================================================================
+536967115:      b7 02 00 00 00 00 00 00 r2 = 0x0
+536967116:      b7 03 00 00 30 e2 03 00 r3 = 0x3e230
+536967117:      b7 04 00 00 00 00 00 00 r4 = 0x0
+536967118:      85 10 00 00 21 46 03 00 call 0x34621
+536967119:      b7 01 00 00 01 00 00 00 r1 = 0x1
+536967120:      55 02 01 00 00 00 00 00 if r2 != 0x0 goto +0x1 <.text+0xbbe90>
+536967121:      b7 01 00 00 00 00 00 00 r1 = 0x0
+536967122:      57 01 00 00 01 00 00 00 r1 &= 0x1
+536967123:      55 01 9f 00 00 00 00 00 if r1 != 0x0 goto +0x9f <.text+0xbc398>
+536967124:      bf 01 00 00 00 00 00 00 r1 = r0
+536967125:      85 10 00 00 ee 42 03 00 call 0x342ee
+536967126:      bf 61 00 00 00 00 00 00 r1 = r6
+536967127:      bf 02 00 00 00 00 00 00 r2 = r0
+536967128:      85 10 00 00 c9 41 03 00 call 0x341c9
+536967129:      bf 06 00 00 00 00 00 00 r6 = r0
+536967130:      bf 61 00 00 00 00 00 00 r1 = r6
+536967131:      b7 02 00 00 00 00 00 00 r2 = 0x0
+536967132:      85 10 00 00 ed 3f 03 00 call 0x33fed
+536967133:      bf 09 00 00 00 00 00 00 r9 = r0
+536967134:      bf 61 00 00 00 00 00 00 r1 = r6
+536967135:      85 10 00 00 b3 3f 03 00 call 0x33fb3
+536967136:      b7 01 00 00 00 00 00 00 r1 = 0x0
+536967137:      c5 09 01 00 00 00 00 00 if r9 s< 0x0 goto +0x1 <.text+0xbbf18>
+536967138:      bf 01 00 00 00 00 00 00 r1 = r0
+536967139:      bf 19 00 00 00 00 00 00 r9 = r1
+536967140:      bf 61 00 00 00 00 00 00 r1 = r6
+536967141:      18 02 00 00 ff ff ff ff 00 00 00 00 ff ff ef 43 r2 = 0x43efffffffffffff ll
+536967143:      85 10 00 00 02 40 03 00 call 0x34002
+536967144:      b7 04 00 00 ff ff ff ff r4 = -0x1
+536967145:      65 00 01 00 00 00 00 00 if r0 s> 0x0 goto +0x1 <.text+0xbbf58>
+536967146:      bf 94 00 00 00 00 00 00 r4 = r9
+536967147:      79 a1 e0 f1 00 00 00 00 r1 = *(u64 *)(r10 - 0xe20)
+536967148:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+536967149:      79 a2 78 f1 00 00 00 00 r2 = *(u64 *)(r10 - 0xe88)
+536967150:      79 a3 a8 f1 00 00 00 00 r3 = *(u64 *)(r10 - 0xe58)
+536967151:      7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+536967152:      bf a1 00 00 00 00 00 00 r1 = r10
+536967153:      07 01 00 00 00 f1 ff ff r1 += -0xf00
+536967154:      b7 05 00 00 ff 27 00 00 r5 = 0x27ff
+536967155:      85 10 00 00 a2 19 03 00 call 0x319a2
+
+====================================================================================================
+2. CALLER34 - SEGUNDA ENTREGA DE ARGUMENTOS A CREATEACCOUNT HELPER
+PC RANGE: 537167594-537167615
+====================================================================================================
+537167594:      85 10 00 00 0c 17 00 00 call 0x170c
+537167595:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537167596:      b7 02 00 00 28 00 00 00 r2 = 0x28
+537167597:      85 10 00 00 09 17 00 00 call 0x1709
+537167598:      bf 35 00 00 00 00 00 00 r5 = r3
+537167599:      bf 20 00 00 00 00 00 00 r0 = r2
+537167600:      bf 16 00 00 00 00 00 00 r6 = r1
+537167601:      79 63 78 00 00 00 00 00 r3 = *(u64 *)(r6 + 0x78)
+537167602:      79 62 48 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x48)
+537167603:      7b 4a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r4
+537167604:      bf a7 00 00 00 00 00 00 r7 = r10
+537167605:      07 07 00 00 78 f0 ff ff r7 += -0xf88
+537167606:      bf 71 00 00 00 00 00 00 r1 = r7
+537167607:      bf 04 00 00 00 00 00 00 r4 = r0
+537167608:      85 10 00 00 9d 0a 00 00 call 0xa9d
+537167609:      bf 62 00 00 00 00 00 00 r2 = r6
+537167610:      07 02 00 00 48 00 00 00 r2 += 0x48
+537167611:      bf a8 00 00 00 00 00 00 r8 = r10
+537167612:      07 08 00 00 00 f0 ff ff r8 += -0x1000
+537167613:      bf 81 00 00 00 00 00 00 r1 = r8
+537167614:      b7 03 00 00 30 00 00 00 r3 = 0x30
+537167615:      85 10 00 00 c1 28 00 00 call 0x28c1
+
+====================================================================================================
+3. CREATEACCOUNT HELPER 537170326-537170379
+PC RANGE: 537170326-537170379
+====================================================================================================
+537170326:      bf 58 00 00 00 00 00 00 r8 = r5
+537170327:      bf 47 00 00 00 00 00 00 r7 = r4
+537170328:      bf 39 00 00 00 00 00 00 r9 = r3
+537170329:      bf 26 00 00 00 00 00 00 r6 = r2
+537170330:      7b 1a 88 f0 00 00 00 00 *(u64 *)(r10 - 0xf78) = r1
+537170331:      85 10 00 00 d1 d4 fd ff call -0x22b2f
+537170332:      b7 01 00 00 44 00 00 00 r1 = 0x44
+537170333:      b7 02 00 00 01 00 00 00 r2 = 0x1
+537170334:      85 10 00 00 de ef fb ff call -0x41022
+537170335:      15 00 2c 00 00 00 00 00 if r0 == 0x0 goto +0x2c <.text+0x248e60>
+537170336:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537170337:      79 62 18 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x18)
+537170338:      7b 20 18 00 00 00 00 00 *(u64 *)(r0 + 0x18) = r2
+537170339:      79 62 10 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x10)
+537170340:      7b 20 10 00 00 00 00 00 *(u64 *)(r0 + 0x10) = r2
+537170341:      79 62 08 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x8)
+537170342:      7b 20 08 00 00 00 00 00 *(u64 *)(r0 + 0x8) = r2
+537170343:      79 62 00 00 00 00 00 00 r2 = *(u64 *)(r6 + 0x0)
+537170344:      7b 20 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r2
+537170345:      6a 00 20 00 01 01 00 00 *(u16 *)(r0 + 0x20) = 0x101
+537170346:      79 92 00 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x0)
+537170347:      7b 20 22 00 00 00 00 00 *(u64 *)(r0 + 0x22) = r2
+537170348:      79 92 08 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x8)
+537170349:      7b 20 2a 00 00 00 00 00 *(u64 *)(r0 + 0x2a) = r2
+537170350:      79 92 10 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x10)
+537170351:      7b 20 32 00 00 00 00 00 *(u64 *)(r0 + 0x32) = r2
+537170352:      79 92 18 00 00 00 00 00 r2 = *(u64 *)(r9 + 0x18)
+537170353:      7b 20 3a 00 00 00 00 00 *(u64 *)(r0 + 0x3a) = r2
+537170354:      6a 00 42 00 01 01 00 00 *(u16 *)(r0 + 0x42) = 0x101
+537170355:      7b 0a 78 f0 00 00 00 00 *(u64 *)(r10 - 0xf88) = r0
+537170356:      7a 0a 80 f0 02 00 00 00 *(u64 *)(r10 - 0xf80) = 0x2
+537170357:      7a 0a 70 f0 02 00 00 00 *(u64 *)(r10 - 0xf90) = 0x2
+537170358:      7b 8a 38 f0 00 00 00 00 *(u64 *)(r10 - 0xfc8) = r8
+537170359:      7b 7a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r7
+537170360:      79 12 00 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x0)
+537170361:      7b 2a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r2
+537170362:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+537170363:      7b 2a 18 f0 00 00 00 00 *(u64 *)(r10 - 0xfe8) = r2
+537170364:      79 12 10 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x10)
+537170365:      7b 2a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r2
+537170366:      79 11 18 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x18)
+537170367:      7b 1a 28 f0 00 00 00 00 *(u64 *)(r10 - 0xfd8) = r1
+537170368:      18 01 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r1 = -0x8000000000000000 ll
+537170370:      7b 1a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r1
+537170371:      bf a3 00 00 00 00 00 00 r3 = r10
+537170372:      07 03 00 00 08 f0 ff ff r3 += -0xff8
+537170373:      bf a4 00 00 00 00 00 00 r4 = r10
+537170374:      07 04 00 00 70 f0 ff ff r4 += -0xf90
+537170375:      79 a1 88 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xf78)
+537170376:      18 02 00 00 20 29 00 00 00 00 00 00 00 00 00 00 r2 = 0x2920 ll
+537170378:      85 10 00 00 0e fc ff ff call -0x3f2
+537170379:      95 00 00 00 00 00 00 00 exit
+
+====================================================================================================
+4. BUILDER - LOADS DESDE r3 (owner/lamports/space candidates)
+PC RANGE: 537169369-537170325
+PATTERN: \*\(u(?:8|16|32|64) \*\)\(r3 \+ 0x0{0,2}(?:8|10|18|20|28|30)\)
+HITS: 18
+====================================================================================================
+--- HIT PC 537169379 ---
+537169376:      07 01 00 00 fa ff ff ff r1 += -0x6
+537169377:      a5 01 10 00 02 00 00 00 if r1 < 0x2 goto +0x10 <.text+0x246f90>
+537169378:      15 06 1c 00 08 00 00 00 if r6 == 0x8 goto +0x1c <.text+0x246ff8>
+537169379:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169380:      35 08 ea 02 d4 ff ff ff if r8 >= -0x2c goto +0x2ea <.text+0x248678>
+537169381:      bf 81 00 00 00 00 00 00 r1 = r8
+537169382:      07 01 00 00 2c 00 00 00 r1 += 0x2c
+537169383:      35 01 e7 02 f8 ff ff ff if r1 >= -0x8 goto +0x2e7 <.text+0x248678>
+537169384:      35 01 e6 02 d8 ff ff ff if r1 >= -0x28 goto +0x2e6 <.text+0x248678>
+537169385:      07 08 00 00 54 00 00 00 r8 += 0x54
+--- HIT PC 537169398 ---
+537169395:      05 00 13 00 00 00 00 00 goto +0x13 <.text+0x247038>
+537169396:      15 06 0c 00 0a 00 00 00 if r6 == 0xa goto +0xc <.text+0x247008>
+537169397:      55 06 07 00 0b 00 00 00 if r6 != 0xb goto +0x7 <.text+0x246fe8>
+537169398:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169399:      35 08 d7 02 ec ff ff ff if r8 >= -0x14 goto +0x2d7 <.text+0x248678>
+537169400:      07 08 00 00 34 00 00 00 r8 += 0x34
+537169401:      25 08 c0 00 1f 00 00 00 if r8 > 0x1f goto +0xc0 <.text+0x2475d0>
+537169402:      05 00 d4 02 00 00 00 00 goto +0x2d4 <.text+0x248678>
+537169403:      15 06 b6 00 03 00 00 00 if r6 == 0x3 goto +0xb6 <.text+0x247590>
+537169404:      55 06 02 00 04 00 00 00 if r6 != 0x4 goto +0x2 <.text+0x246ff8>
+--- HIT PC 537169409 ---
+537169406:      05 00 08 00 00 00 00 00 goto +0x8 <.text+0x247038>
+537169407:      b7 08 00 00 0c 00 00 00 r8 = 0xc
+537169408:      05 00 06 00 00 00 00 00 goto +0x6 <.text+0x247038>
+537169409:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169410:      35 08 cc 02 d4 ff ff ff if r8 >= -0x2c goto +0x2cc <.text+0x248678>
+537169411:      07 08 00 00 4c 00 00 00 r8 += 0x4c
+537169412:      25 08 b5 00 1f 00 00 00 if r8 > 0x1f goto +0xb5 <.text+0x2475d0>
+537169413:      05 00 c9 02 00 00 00 00 goto +0x2c9 <.text+0x248678>
+537169414:      b7 08 00 00 34 00 00 00 r8 = 0x34
+537169415:      7b 3a 18 f0 00 00 00 00 *(u64 *)(r10 - 0xfe8) = r3
+--- HIT PC 537169533 ---
+537169530:      62 00 00 00 0b 00 00 00 *(u32 *)(r0 + 0x0) = 0xb
+537169531:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169532:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169533:      79 36 20 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x20)
+537169534:      b5 08 f5 01 0b 00 00 00 if r8 <= 0xb goto +0x1f5 <.text+0x2483a0>
+537169535:      0f 70 00 00 00 00 00 00 r0 += r7
+537169536:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169537:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169538:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169539:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+--- HIT PC 537169541 ---
+537169538:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169539:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169540:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169541:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169542:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169543:      b5 01 f7 01 07 00 00 00 if r1 <= 0x7 goto +0x1f7 <.text+0x2483f8>
+537169544:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169545:      0f 71 00 00 00 00 00 00 r1 += r7
+537169546:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169547:      07 07 00 00 08 00 00 00 r7 += 0x8
+--- HIT PC 537169542 ---
+537169539:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169540:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169541:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169542:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169543:      b5 01 f7 01 07 00 00 00 if r1 <= 0x7 goto +0x1f7 <.text+0x2483f8>
+537169544:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169545:      0f 71 00 00 00 00 00 00 r1 += r7
+537169546:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169547:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169548:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+--- HIT PC 537169586 ---
+537169583:      bf 73 00 00 00 00 00 00 r3 = r7
+537169584:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169585:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x2474f8>
+537169586:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169587:      35 08 1b 02 d4 ff ff ff if r8 >= -0x2c goto +0x21b <.text+0x248678>
+537169588:      bf 81 00 00 00 00 00 00 r1 = r8
+537169589:      07 01 00 00 2c 00 00 00 r1 += 0x2c
+537169590:      35 01 18 02 f8 ff ff ff if r1 >= -0x8 goto +0x218 <.text+0x248678>
+537169591:      35 01 17 02 f0 ff ff ff if r1 >= -0x10 goto +0x217 <.text+0x248678>
+537169592:      35 01 16 02 d0 ff ff ff if r1 >= -0x30 goto +0x216 <.text+0x248678>
+--- HIT PC 537169631 ---
+537169628:      62 00 00 00 00 00 00 00 *(u32 *)(r0 + 0x0) = 0x0
+537169629:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169630:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169631:      79 36 28 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x28)
+537169632:      b5 08 51 01 0b 00 00 00 if r8 <= 0xb goto +0x151 <.text+0x248190>
+537169633:      0f 70 00 00 00 00 00 00 r0 += r7
+537169634:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169635:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169636:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169637:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+--- HIT PC 537169639 ---
+537169636:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169637:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169638:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169639:      79 36 30 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x30)
+537169640:      b5 01 54 01 07 00 00 00 if r1 <= 0x7 goto +0x154 <.text+0x2481e8>
+537169641:      07 03 00 00 08 00 00 00 r3 += 0x8
+537169642:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169643:      0f 71 00 00 00 00 00 00 r1 += r7
+537169644:      7b 61 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r6
+537169645:      b7 06 00 00 00 00 00 00 r6 = 0x0
+--- HIT PC 537169704 ---
+537169701:      05 00 ee ff 00 00 00 00 goto -0x12 <.text+0x2478a0>
+537169702:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169703:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169704:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169705:      79 32 08 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x8)
+537169706:      b5 01 1c 01 07 00 00 00 if r1 <= 0x7 goto +0x11c <.text+0x248238>
+537169707:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169708:      0f 71 00 00 00 00 00 00 r1 += r7
+537169709:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169710:      07 07 00 00 08 00 00 00 r7 += 0x8
+--- HIT PC 537169705 ---
+537169702:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169703:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169704:      79 38 10 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x10)
+537169705:      79 32 08 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x8)
+537169706:      b5 01 1c 01 07 00 00 00 if r1 <= 0x7 goto +0x11c <.text+0x248238>
+537169707:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169708:      0f 71 00 00 00 00 00 00 r1 += r7
+537169709:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169710:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169711:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+--- HIT PC 537169771 ---
+537169768:      62 00 00 00 08 00 00 00 *(u32 *)(r0 + 0x0) = 0x8
+537169769:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169770:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169771:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169772:      b5 08 b0 00 0b 00 00 00 if r8 <= 0xb goto +0xb0 <.text+0x2480e8>
+537169773:      0f 70 00 00 00 00 00 00 r0 += r7
+537169774:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169775:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169776:      05 00 58 00 00 00 00 00 goto +0x58 <.text+0x247e48>
+537169777:      62 00 00 00 0a 00 00 00 *(u32 *)(r0 + 0x0) = 0xa
+--- HIT PC 537169808 ---
+537169805:      05 00 ee ff 00 00 00 00 goto -0x12 <.text+0x247be0>
+537169806:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169807:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169808:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169809:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169810:      b5 01 03 01 07 00 00 00 if r1 <= 0x7 goto +0x103 <.text+0x2484b0>
+537169811:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169812:      0f 71 00 00 00 00 00 00 r1 += r7
+537169813:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169814:      07 07 00 00 08 00 00 00 r7 += 0x8
+--- HIT PC 537169809 ---
+537169806:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169807:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169808:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169809:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169810:      b5 01 03 01 07 00 00 00 if r1 <= 0x7 goto +0x103 <.text+0x2484b0>
+537169811:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169812:      0f 71 00 00 00 00 00 00 r1 += r7
+537169813:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169814:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169815:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+--- HIT PC 537169892 ---
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169893:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169894:      b5 01 d1 00 07 00 00 00 if r1 <= 0x7 goto +0xd1 <.text+0x2485c0>
+537169895:      79 a9 30 f0 00 00 00 00 r9 = *(u64 *)(r10 - 0xfd0)
+537169896:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169897:      0f 71 00 00 00 00 00 00 r1 += r7
+537169898:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+--- HIT PC 537169893 ---
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169893:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169894:      b5 01 d1 00 07 00 00 00 if r1 <= 0x7 goto +0xd1 <.text+0x2485c0>
+537169895:      79 a9 30 f0 00 00 00 00 r9 = *(u64 *)(r10 - 0xfd0)
+537169896:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169897:      0f 71 00 00 00 00 00 00 r1 += r7
+537169898:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169899:      07 07 00 00 08 00 00 00 r7 += 0x8
+--- HIT PC 537169941 ---
+537169938:      62 00 00 00 02 00 00 00 *(u32 *)(r0 + 0x0) = 0x2
+537169939:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169940:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169941:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169942:      25 08 56 ff 0b 00 00 00 if r8 > 0xb goto -0xaa <.text+0x247b68>
+537169943:      05 00 05 00 00 00 00 00 goto +0x5 <.text+0x2480e8>
+537169944:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169945:      62 00 00 00 05 00 00 00 *(u32 *)(r0 + 0x0) = 0x5
+537169946:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169947:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+--- HIT PC 537169944 ---
+537169941:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169942:      25 08 56 ff 0b 00 00 00 if r8 > 0xb goto -0xaa <.text+0x247b68>
+537169943:      05 00 05 00 00 00 00 00 goto +0x5 <.text+0x2480e8>
+537169944:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169945:      62 00 00 00 05 00 00 00 *(u32 *)(r0 + 0x0) = 0x5
+537169946:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169947:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169948:      25 08 50 ff 0b 00 00 00 if r8 > 0xb goto -0xb0 <.text+0x247b68>
+537169949:      bf a1 00 00 00 00 00 00 r1 = r10
+537169950:      07 01 00 00 00 f0 ff ff r1 += -0x1000
+
+====================================================================================================
+5. BUILDER - LOADS DESDE r4 (accounts metadata candidates)
+PC RANGE: 537169369-537170325
+PATTERN: \*\(u(?:8|16|32|64) \*\)\(r4 \+ 0x0{0,2}(?:8|10|18|20)\)
+HITS: 5
+====================================================================================================
+--- HIT PC 537169871 ---
+537169867:      18 03 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r3 = -0x8000000000000000 ll
+537169869:      1d 32 59 00 00 00 00 00 if r2 == r3 goto +0x59 <.text+0x248138>
+537169870:      79 a4 28 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfd8)
+537169871:      79 43 18 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x18)
+537169872:      7b 39 48 00 00 00 00 00 *(u64 *)(r9 + 0x48) = r3
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169874:      7b 39 40 00 00 00 00 00 *(u64 *)(r9 + 0x40) = r3
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+--- HIT PC 537169873 ---
+537169870:      79 a4 28 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfd8)
+537169871:      79 43 18 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x18)
+537169872:      7b 39 48 00 00 00 00 00 *(u64 *)(r9 + 0x48) = r3
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169874:      7b 39 40 00 00 00 00 00 *(u64 *)(r9 + 0x40) = r3
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+--- HIT PC 537169875 ---
+537169872:      7b 39 48 00 00 00 00 00 *(u64 *)(r9 + 0x48) = r3
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169874:      7b 39 40 00 00 00 00 00 *(u64 *)(r9 + 0x40) = r3
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+--- HIT PC 537169882 ---
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+--- HIT PC 537169884 ---
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+
+====================================================================================================
+6. BUILDER - ESCRITURAS A BUFFER (offset <= 0x44)
+PC RANGE: 537169369-537170325
+HITS: 56
+====================================================================================================
+--- WRITE PC 537169432 | r0+0x0 ---
+537169429:      65 06 63 00 0a 00 00 00 if r6 s> 0xa goto +0x63 <.text+0x2473c8>
+537169430:      7b 9a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r9
+537169431:      55 06 59 01 09 00 00 00 if r6 != 0x9 goto +0x159 <.text+0x247b88>
+537169432:      62 00 00 00 09 00 00 00 *(u32 *)(r0 + 0x0) = 0x9
+537169433:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169434:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169435:      bf 38 00 00 00 00 00 00 r8 = r3
+537169436:      07 08 00 00 20 00 00 00 r8 += 0x20
+537169437:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169438:      bf 81 00 00 00 00 00 00 r1 = r8
+--- WRITE PC 537169445 | r1+0x0 ---
+537169442:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247158>
+537169443:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169444:      0f 71 00 00 00 00 00 00 r1 += r7
+537169445:      73 91 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w9
+537169446:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169447:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169448:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169449:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x2470f0>
+537169450:      05 00 63 01 00 00 00 00 goto +0x163 <.text+0x247c70>
+537169451:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169465 | r0+0x0 ---
+537169462:      65 06 3e 00 02 00 00 00 if r6 s> 0x2 goto +0x3e <.text+0x2473a8>
+537169463:      15 06 a4 00 00 00 00 00 if r6 == 0x0 goto +0xa4 <.text+0x2476e0>
+537169464:      55 06 d9 01 01 00 00 00 if r6 != 0x1 goto +0x1d9 <.text+0x248090>
+537169465:      62 00 00 00 01 00 00 00 *(u32 *)(r0 + 0x0) = 0x1
+537169466:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169467:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169468:      07 03 00 00 08 00 00 00 r3 += 0x8
+537169469:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169470:      bf 31 00 00 00 00 00 00 r1 = r3
+537169471:      0f 61 00 00 00 00 00 00 r1 += r6
+--- WRITE PC 537169477 | r1+0x0 ---
+537169474:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247258>
+537169475:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169476:      0f 71 00 00 00 00 00 00 r1 += r7
+537169477:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169478:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169479:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169480:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169481:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x2471f0>
+537169482:      05 00 7e 01 00 00 00 00 goto +0x17e <.text+0x247e48>
+537169483:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169496 | r0+0x0 ---
+537169493:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247218>
+537169494:      15 06 68 00 06 00 00 00 if r6 == 0x6 goto +0x68 <.text+0x2475f8>
+537169495:      55 06 10 01 07 00 00 00 if r6 != 0x7 goto +0x110 <.text+0x247b40>
+537169496:      62 00 00 00 07 00 00 00 *(u32 *)(r0 + 0x0) = 0x7
+537169497:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169498:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169499:      07 03 00 00 08 00 00 00 r3 += 0x8
+537169500:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169501:      bf 31 00 00 00 00 00 00 r1 = r3
+537169502:      0f 61 00 00 00 00 00 00 r1 += r6
+--- WRITE PC 537169508 | r1+0x0 ---
+537169505:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247350>
+537169506:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169507:      0f 71 00 00 00 00 00 00 r1 += r7
+537169508:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169509:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169510:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169511:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169512:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x2472e8>
+537169513:      05 00 5f 01 00 00 00 00 goto +0x15f <.text+0x247e48>
+537169514:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169527 | r0+0x0 ---
+537169524:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247310>
+537169525:      15 06 92 00 03 00 00 00 if r6 == 0x3 goto +0x92 <.text+0x247840>
+537169526:      55 06 a1 01 04 00 00 00 if r6 != 0x4 goto +0x1a1 <.text+0x2480c0>
+537169527:      62 00 00 00 04 00 00 00 *(u32 *)(r0 + 0x0) = 0x4
+537169528:      05 00 4f 01 00 00 00 00 goto +0x14f <.text+0x247e40>
+537169529:      55 06 4d 01 0b 00 00 00 if r6 != 0xb goto +0x14d <.text+0x247e38>
+537169530:      62 00 00 00 0b 00 00 00 *(u32 *)(r0 + 0x0) = 0xb
+537169531:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169532:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169533:      79 36 20 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x20)
+--- WRITE PC 537169530 | r0+0x0 ---
+537169527:      62 00 00 00 04 00 00 00 *(u32 *)(r0 + 0x0) = 0x4
+537169528:      05 00 4f 01 00 00 00 00 goto +0x14f <.text+0x247e40>
+537169529:      55 06 4d 01 0b 00 00 00 if r6 != 0xb goto +0x14d <.text+0x247e38>
+537169530:      62 00 00 00 0b 00 00 00 *(u32 *)(r0 + 0x0) = 0xb
+537169531:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169532:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169533:      79 36 20 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x20)
+537169534:      b5 08 f5 01 0b 00 00 00 if r8 <= 0xb goto +0x1f5 <.text+0x2483a0>
+537169535:      0f 70 00 00 00 00 00 00 r0 += r7
+537169536:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+--- WRITE PC 537169536 | r0+0x0 ---
+537169533:      79 36 20 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x20)
+537169534:      b5 08 f5 01 0b 00 00 00 if r8 <= 0xb goto +0x1f5 <.text+0x2483a0>
+537169535:      0f 70 00 00 00 00 00 00 r0 += r7
+537169536:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169537:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169538:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169539:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169540:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169541:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169542:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+--- WRITE PC 537169546 | r1+0x0 ---
+537169543:      b5 01 f7 01 07 00 00 00 if r1 <= 0x7 goto +0x1f7 <.text+0x2483f8>
+537169544:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169545:      0f 71 00 00 00 00 00 00 r1 += r7
+537169546:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169547:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169548:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169549:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169550:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169551:      2d 18 fb 01 00 00 00 00 if r8 > r1 goto +0x1fb <.text+0x248458>
+537169552:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x2474b0>
+--- WRITE PC 537169569 | r1+0x0 ---
+537169566:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247538>
+537169567:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169568:      0f 71 00 00 00 00 00 00 r1 += r7
+537169569:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169570:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169571:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169572:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169573:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x2474d0>
+537169574:      05 00 22 01 00 00 00 00 goto +0x122 <.text+0x247e48>
+537169575:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169599 | r0+0x0 ---
+537169596:      bf 71 00 00 00 00 00 00 r1 = r7
+537169597:      bf 82 00 00 00 00 00 00 r2 = r8
+537169598:      85 10 00 00 38 0f 00 00 call 0xf38
+537169599:      62 00 00 00 06 00 00 00 *(u32 *)(r0 + 0x0) = 0x6
+537169600:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169601:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169602:      07 03 00 00 08 00 00 00 r3 += 0x8
+537169603:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169604:      bf 31 00 00 00 00 00 00 r1 = r3
+537169605:      0f 61 00 00 00 00 00 00 r1 += r6
+--- WRITE PC 537169611 | r1+0x0 ---
+537169608:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247688>
+537169609:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169610:      0f 71 00 00 00 00 00 00 r1 += r7
+537169611:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169612:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169613:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169614:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169615:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247620>
+537169616:      05 00 f8 00 00 00 00 00 goto +0xf8 <.text+0x247e48>
+537169617:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169628 | r0+0x0 ---
+537169625:      bf 73 00 00 00 00 00 00 r3 = r7
+537169626:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169627:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247648>
+537169628:      62 00 00 00 00 00 00 00 *(u32 *)(r0 + 0x0) = 0x0
+537169629:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169630:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169631:      79 36 28 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x28)
+537169632:      b5 08 51 01 0b 00 00 00 if r8 <= 0xb goto +0x151 <.text+0x248190>
+537169633:      0f 70 00 00 00 00 00 00 r0 += r7
+537169634:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+--- WRITE PC 537169634 | r0+0x0 ---
+537169631:      79 36 28 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x28)
+537169632:      b5 08 51 01 0b 00 00 00 if r8 <= 0xb goto +0x151 <.text+0x248190>
+537169633:      0f 70 00 00 00 00 00 00 r0 += r7
+537169634:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169635:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169636:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169637:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169638:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169639:      79 36 30 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x30)
+537169640:      b5 01 54 01 07 00 00 00 if r1 <= 0x7 goto +0x154 <.text+0x2481e8>
+--- WRITE PC 537169644 | r1+0x0 ---
+537169641:      07 03 00 00 08 00 00 00 r3 += 0x8
+537169642:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169643:      0f 71 00 00 00 00 00 00 r1 += r7
+537169644:      7b 61 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r6
+537169645:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169646:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169647:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169648:      bf 31 00 00 00 00 00 00 r1 = r3
+537169649:      0f 61 00 00 00 00 00 00 r1 += r6
+537169650:      71 18 00 00 00 00 00 00 w8 = *(u8 *)(r1 + 0x0)
+--- WRITE PC 537169655 | r1+0x0 ---
+537169652:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x2477e8>
+537169653:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169654:      0f 71 00 00 00 00 00 00 r1 += r7
+537169655:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169656:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169657:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169658:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169659:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247780>
+537169660:      05 00 cc 00 00 00 00 00 goto +0xcc <.text+0x247e48>
+537169661:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169673 | r0+0x0 ---
+537169670:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169671:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x2477a8>
+537169672:      7b 9a 30 f0 00 00 00 00 *(u64 *)(r10 - 0xfd0) = r9
+537169673:      62 00 00 00 03 00 00 00 *(u32 *)(r0 + 0x0) = 0x3
+537169674:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169675:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169676:      bf 38 00 00 00 00 00 00 r8 = r3
+537169677:      07 08 00 00 18 00 00 00 r8 += 0x18
+537169678:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169679:      bf 81 00 00 00 00 00 00 r1 = r8
+--- WRITE PC 537169686 | r1+0x0 ---
+537169683:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x2478e0>
+537169684:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169685:      0f 71 00 00 00 00 00 00 r1 += r7
+537169686:      73 91 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w9
+537169687:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169688:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169689:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169690:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247878>
+537169691:      05 00 0a 00 00 00 00 00 goto +0xa <.text+0x247930>
+537169692:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169709 | r1+0x0 ---
+537169706:      b5 01 1c 01 07 00 00 00 if r1 <= 0x7 goto +0x11c <.text+0x248238>
+537169707:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169708:      0f 71 00 00 00 00 00 00 r1 += r7
+537169709:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169710:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169711:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169712:      79 a6 00 f0 00 00 00 00 r6 = *(u64 *)(r10 - 0x1000)
+537169713:      bf 61 00 00 00 00 00 00 r1 = r6
+537169714:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169715:      2d 18 1f 01 00 00 00 00 if r8 > r1 goto +0x11f <.text+0x248298>
+--- WRITE PC 537169730 | r1+0x0 ---
+537169727:      b5 06 20 01 07 00 00 00 if r6 <= 0x7 goto +0x120 <.text+0x248300>
+537169728:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169729:      0f 71 00 00 00 00 00 00 r1 += r7
+537169730:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169731:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169732:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169733:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169734:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169735:      79 36 40 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x40)
+537169736:      b5 01 21 01 07 00 00 00 if r1 <= 0x7 goto +0x121 <.text+0x248350>
+--- WRITE PC 537169740 | r1+0x0 ---
+537169737:      07 03 00 00 48 00 00 00 r3 += 0x48
+537169738:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169739:      0f 71 00 00 00 00 00 00 r1 += r7
+537169740:      7b 61 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r6
+537169741:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169742:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169743:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169744:      bf 31 00 00 00 00 00 00 r1 = r3
+537169745:      0f 61 00 00 00 00 00 00 r1 += r6
+537169746:      71 18 00 00 00 00 00 00 w8 = *(u8 *)(r1 + 0x0)
+--- WRITE PC 537169751 | r1+0x0 ---
+537169748:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247ae8>
+537169749:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169750:      0f 71 00 00 00 00 00 00 r1 += r7
+537169751:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169752:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169753:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169754:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169755:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247a80>
+537169756:      05 00 6c 00 00 00 00 00 goto +0x6c <.text+0x247e48>
+537169757:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169768 | r0+0x0 ---
+537169765:      bf 73 00 00 00 00 00 00 r3 = r7
+537169766:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169767:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247aa8>
+537169768:      62 00 00 00 08 00 00 00 *(u32 *)(r0 + 0x0) = 0x8
+537169769:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169770:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169771:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169772:      b5 08 b0 00 0b 00 00 00 if r8 <= 0xb goto +0xb0 <.text+0x2480e8>
+537169773:      0f 70 00 00 00 00 00 00 r0 += r7
+537169774:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+--- WRITE PC 537169774 | r0+0x0 ---
+537169771:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169772:      b5 08 b0 00 0b 00 00 00 if r8 <= 0xb goto +0xb0 <.text+0x2480e8>
+537169773:      0f 70 00 00 00 00 00 00 r0 += r7
+537169774:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169775:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169776:      05 00 58 00 00 00 00 00 goto +0x58 <.text+0x247e48>
+537169777:      62 00 00 00 0a 00 00 00 *(u32 *)(r0 + 0x0) = 0xa
+537169778:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169779:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169780:      bf 38 00 00 00 00 00 00 r8 = r3
+--- WRITE PC 537169777 | r0+0x0 ---
+537169774:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+537169775:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169776:      05 00 58 00 00 00 00 00 goto +0x58 <.text+0x247e48>
+537169777:      62 00 00 00 0a 00 00 00 *(u32 *)(r0 + 0x0) = 0xa
+537169778:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169779:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169780:      bf 38 00 00 00 00 00 00 r8 = r3
+537169781:      07 08 00 00 20 00 00 00 r8 += 0x20
+537169782:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169783:      bf 81 00 00 00 00 00 00 r1 = r8
+--- WRITE PC 537169790 | r1+0x0 ---
+537169787:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247c20>
+537169788:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169789:      0f 71 00 00 00 00 00 00 r1 += r7
+537169790:      73 91 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w9
+537169791:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169792:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169793:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169794:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247bb8>
+537169795:      05 00 5e 00 00 00 00 00 goto +0x5e <.text+0x247f10>
+537169796:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169813 | r1+0x0 ---
+537169810:      b5 01 03 01 07 00 00 00 if r1 <= 0x7 goto +0x103 <.text+0x2484b0>
+537169811:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169812:      0f 71 00 00 00 00 00 00 r1 += r7
+537169813:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169814:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169815:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169816:      79 a6 00 f0 00 00 00 00 r6 = *(u64 *)(r10 - 0x1000)
+537169817:      bf 61 00 00 00 00 00 00 r1 = r6
+537169818:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169819:      79 a9 30 f0 00 00 00 00 r9 = *(u64 *)(r10 - 0xfd0)
+--- WRITE PC 537169835 | r1+0x0 ---
+537169832:      07 03 00 00 48 00 00 00 r3 += 0x48
+537169833:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169834:      0f 71 00 00 00 00 00 00 r1 += r7
+537169835:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169836:      b7 06 00 00 00 00 00 00 r6 = 0x0
+537169837:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169838:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169839:      bf 31 00 00 00 00 00 00 r1 = r3
+537169840:      0f 61 00 00 00 00 00 00 r1 += r6
+537169841:      71 18 00 00 00 00 00 00 w8 = *(u8 *)(r1 + 0x0)
+--- WRITE PC 537169846 | r1+0x0 ---
+537169843:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x247de0>
+537169844:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169845:      0f 71 00 00 00 00 00 00 r1 += r7
+537169846:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169847:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169848:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169849:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169850:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247d78>
+537169851:      05 00 0d 00 00 00 00 00 goto +0xd <.text+0x247e48>
+537169852:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169863 | r0+0x0 ---
+537169860:      bf 73 00 00 00 00 00 00 r3 = r7
+537169861:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169862:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247da0>
+537169863:      62 00 00 00 0c 00 00 00 *(u32 *)(r0 + 0x0) = 0xc
+537169864:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169865:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169866:      79 a2 00 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0x1000)
+537169867:      18 03 00 00 00 00 00 00 00 00 00 00 00 00 00 80 r3 = -0x8000000000000000 ll
+537169869:      1d 32 59 00 00 00 00 00 if r2 == r3 goto +0x59 <.text+0x248138>
+537169870:      79 a4 28 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfd8)
+--- WRITE PC 537169874 | r9+0x40 ---
+537169871:      79 43 18 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x18)
+537169872:      7b 39 48 00 00 00 00 00 *(u64 *)(r9 + 0x48) = r3
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169874:      7b 39 40 00 00 00 00 00 *(u64 *)(r9 + 0x40) = r3
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+--- WRITE PC 537169876 | r9+0x38 ---
+537169873:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169874:      7b 39 40 00 00 00 00 00 *(u64 *)(r9 + 0x40) = r3
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+--- WRITE PC 537169878 | r9+0x30 ---
+537169875:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169876:      7b 39 38 00 00 00 00 00 *(u64 *)(r9 + 0x38) = r3
+537169877:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+--- WRITE PC 537169881 | r9+0x0 ---
+537169878:      7b 39 30 00 00 00 00 00 *(u64 *)(r9 + 0x30) = r3
+537169879:      79 a4 20 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xfe0)
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+--- WRITE PC 537169883 | r9+0x8 ---
+537169880:      79 43 00 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x0)
+537169881:      7b 39 00 00 00 00 00 00 *(u64 *)(r9 + 0x0) = r3
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+--- WRITE PC 537169885 | r9+0x10 ---
+537169882:      79 43 08 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x8)
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+--- WRITE PC 537169886 | r9+0x28 ---
+537169883:      7b 39 08 00 00 00 00 00 *(u64 *)(r9 + 0x8) = r3
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+--- WRITE PC 537169887 | r9+0x20 ---
+537169884:      79 43 10 00 00 00 00 00 r3 = *(u64 *)(r4 + 0x10)
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169893:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+--- WRITE PC 537169888 | r9+0x18 ---
+537169885:      7b 39 10 00 00 00 00 00 *(u64 *)(r9 + 0x10) = r3
+537169886:      7b 79 28 00 00 00 00 00 *(u64 *)(r9 + 0x28) = r7
+537169887:      7b 19 20 00 00 00 00 00 *(u64 *)(r9 + 0x20) = r1
+537169888:      7b 29 18 00 00 00 00 00 *(u64 *)(r9 + 0x18) = r2
+537169889:      95 00 00 00 00 00 00 00 exit
+537169890:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169891:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169892:      79 38 18 00 00 00 00 00 r8 = *(u64 *)(r3 + 0x18)
+537169893:      79 32 10 00 00 00 00 00 r2 = *(u64 *)(r3 + 0x10)
+537169894:      b5 01 d1 00 07 00 00 00 if r1 <= 0x7 goto +0xd1 <.text+0x2485c0>
+--- WRITE PC 537169898 | r1+0x0 ---
+537169895:      79 a9 30 f0 00 00 00 00 r9 = *(u64 *)(r10 - 0xfd0)
+537169896:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169897:      0f 71 00 00 00 00 00 00 r1 += r7
+537169898:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537169899:      07 07 00 00 08 00 00 00 r7 += 0x8
+537169900:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169901:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537169902:      1f 71 00 00 00 00 00 00 r1 -= r7
+537169903:      2d 18 d4 00 00 00 00 00 if r8 > r1 goto +0xd4 <.text+0x248620>
+537169904:      15 08 05 00 00 00 00 00 if r8 == 0x0 goto +0x5 <.text+0x247fb0>
+--- WRITE PC 537169921 | r1+0x0 ---
+537169918:      1d 71 08 00 00 00 00 00 if r1 == r7 goto +0x8 <.text+0x248038>
+537169919:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537169920:      0f 71 00 00 00 00 00 00 r1 += r7
+537169921:      73 81 00 00 00 00 00 00 *(u8 *)(r1 + 0x0) = w8
+537169922:      07 07 00 00 01 00 00 00 r7 += 0x1
+537169923:      7b 7a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r7
+537169924:      07 06 00 00 01 00 00 00 r6 += 0x1
+537169925:      55 06 f4 ff 20 00 00 00 if r6 != 0x20 goto -0xc <.text+0x247fd0>
+537169926:      05 00 c2 ff 00 00 00 00 goto -0x3e <.text+0x247e48>
+537169927:      bf a1 00 00 00 00 00 00 r1 = r10
+--- WRITE PC 537169938 | r0+0x0 ---
+537169935:      bf 73 00 00 00 00 00 00 r3 = r7
+537169936:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169937:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247ff8>
+537169938:      62 00 00 00 02 00 00 00 *(u32 *)(r0 + 0x0) = 0x2
+537169939:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169940:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169941:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169942:      25 08 56 ff 0b 00 00 00 if r8 > 0xb goto -0xaa <.text+0x247b68>
+537169943:      05 00 05 00 00 00 00 00 goto +0x5 <.text+0x2480e8>
+537169944:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+--- WRITE PC 537169945 | r0+0x0 ---
+537169942:      25 08 56 ff 0b 00 00 00 if r8 > 0xb goto -0xaa <.text+0x247b68>
+537169943:      05 00 05 00 00 00 00 00 goto +0x5 <.text+0x2480e8>
+537169944:      79 36 08 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x8)
+537169945:      62 00 00 00 05 00 00 00 *(u32 *)(r0 + 0x0) = 0x5
+537169946:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169947:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169948:      25 08 50 ff 0b 00 00 00 if r8 > 0xb goto -0xb0 <.text+0x247b68>
+537169949:      bf a1 00 00 00 00 00 00 r1 = r10
+537169950:      07 01 00 00 00 f0 ff ff r1 += -0x1000
+537169951:      b7 02 00 00 04 00 00 00 r2 = 0x4
+--- WRITE PC 537170217 | r6+0x0 ---
+537170214:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537170215:      15 01 05 00 01 00 00 00 if r1 == 0x1 goto +0x5 <.text+0x248968>
+537170216:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170217:      7b 76 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r7
+537170218:      7b 16 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = r1
+537170219:      95 00 00 00 00 00 00 00 exit
+537170220:      85 10 00 00 ca 0c 00 00 call 0xcca
+537170221:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537170222:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170223:      85 10 00 00 c7 0c 00 00 call 0xcc7
+--- WRITE PC 537170218 | r6+0x8 ---
+537170215:      15 01 05 00 01 00 00 00 if r1 == 0x1 goto +0x5 <.text+0x248968>
+537170216:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170217:      7b 76 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r7
+537170218:      7b 16 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = r1
+537170219:      95 00 00 00 00 00 00 00 exit
+537170220:      85 10 00 00 ca 0c 00 00 call 0xcca
+537170221:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537170222:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170223:      85 10 00 00 c7 0c 00 00 call 0xcc7
+537170224:      bf 16 00 00 00 00 00 00 r6 = r1
+--- WRITE PC 537170240 | r6+0x0 ---
+537170237:      79 a1 00 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0x1000)
+537170238:      15 01 04 00 01 00 00 00 if r1 == 0x1 goto +0x4 <.text+0x248a18>
+537170239:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170240:      7b 76 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r7
+537170241:      7b 16 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = r1
+537170242:      95 00 00 00 00 00 00 00 exit
+537170243:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537170244:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170245:      85 10 00 00 b1 0c 00 00 call 0xcb1
+537170246:      7b 5a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r5
+--- WRITE PC 537170241 | r6+0x8 ---
+537170238:      15 01 04 00 01 00 00 00 if r1 == 0x1 goto +0x4 <.text+0x248a18>
+537170239:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170240:      7b 76 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r7
+537170241:      7b 16 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = r1
+537170242:      95 00 00 00 00 00 00 00 exit
+537170243:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537170244:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537170245:      85 10 00 00 b1 0c 00 00 call 0xcb1
+537170246:      7b 5a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r5
+537170247:      7b 3a 10 f0 00 00 00 00 *(u64 *)(r10 - 0xff0) = r3
+--- WRITE PC 537170274 | r6+0x8 ---
+537170271:      bf 84 00 00 00 00 00 00 r4 = r8
+537170272:      85 10 00 00 4c f0 fb ff call -0x40fb4
+537170273:      05 00 09 00 00 00 00 00 goto +0x9 <.text+0x248b58>
+537170274:      7a 06 08 00 00 00 00 00 *(u64 *)(r6 + 0x8) = 0x0
+537170275:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537170276:      05 00 19 00 00 00 00 00 goto +0x19 <.text+0x248bf0>
+537170277:      15 08 11 00 00 00 00 00 if r8 == 0x0 goto +0x11 <.text+0x248bb8>
+537170278:      bf 37 00 00 00 00 00 00 r7 = r3
+537170279:      85 10 00 00 05 d5 fd ff call -0x22afb
+537170280:      bf 81 00 00 00 00 00 00 r1 = r8
+--- WRITE PC 537170291 | r2+0x0 ---
+537170288:      bf 03 00 00 00 00 00 00 r3 = r0
+537170289:      05 00 09 00 00 00 00 00 goto +0x9 <.text+0x248bd8>
+537170290:      79 a3 08 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xff8)
+537170291:      7b 32 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r3
+537170292:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537170293:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537170294:      05 00 07 00 00 00 00 00 goto +0x7 <.text+0x248bf0>
+537170295:      bf 61 00 00 00 00 00 00 r1 = r6
+537170296:      07 01 00 00 10 00 00 00 r1 += 0x10
+537170297:      bf 62 00 00 00 00 00 00 r2 = r6
+--- WRITE PC 537170292 | r1+0x0 ---
+537170289:      05 00 09 00 00 00 00 00 goto +0x9 <.text+0x248bd8>
+537170290:      79 a3 08 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xff8)
+537170291:      7b 32 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r3
+537170292:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537170293:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537170294:      05 00 07 00 00 00 00 00 goto +0x7 <.text+0x248bf0>
+537170295:      bf 61 00 00 00 00 00 00 r1 = r6
+537170296:      07 01 00 00 10 00 00 00 r1 += 0x10
+537170297:      bf 62 00 00 00 00 00 00 r2 = r6
+537170298:      07 02 00 00 08 00 00 00 r2 += 0x8
+--- WRITE PC 537170299 | r2+0x0 ---
+537170296:      07 01 00 00 10 00 00 00 r1 += 0x10
+537170297:      bf 62 00 00 00 00 00 00 r2 = r6
+537170298:      07 02 00 00 08 00 00 00 r2 += 0x8
+537170299:      7b 32 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r3
+537170300:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537170301:      b7 01 00 00 00 00 00 00 r1 = 0x0
+537170302:      7b 16 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r1
+537170303:      95 00 00 00 00 00 00 00 exit
+537170304:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+537170305:      15 01 07 00 ff ff ff ff if r1 == -0x1 goto +0x7 <.text+0x248c48>
+--- WRITE PC 537170300 | r1+0x0 ---
+537170297:      bf 62 00 00 00 00 00 00 r2 = r6
+537170298:      07 02 00 00 08 00 00 00 r2 += 0x8
+537170299:      7b 32 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r3
+537170300:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537170301:      b7 01 00 00 00 00 00 00 r1 = 0x0
+537170302:      7b 16 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r1
+537170303:      95 00 00 00 00 00 00 00 exit
+537170304:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+537170305:      15 01 07 00 ff ff ff ff if r1 == -0x1 goto +0x7 <.text+0x248c48>
+537170306:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+--- WRITE PC 537170302 | r6+0x0 ---
+537170299:      7b 32 00 00 00 00 00 00 *(u64 *)(r2 + 0x0) = r3
+537170300:      7b 81 00 00 00 00 00 00 *(u64 *)(r1 + 0x0) = r8
+537170301:      b7 01 00 00 00 00 00 00 r1 = 0x0
+537170302:      7b 16 00 00 00 00 00 00 *(u64 *)(r6 + 0x0) = r1
+537170303:      95 00 00 00 00 00 00 00 exit
+537170304:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+537170305:      15 01 07 00 ff ff ff ff if r1 == -0x1 goto +0x7 <.text+0x248c48>
+537170306:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+537170307:      07 02 00 00 ff ff ff ff r2 += -0x1
+537170308:      7b 21 08 00 00 00 00 00 *(u64 *)(r1 + 0x8) = r2
+--- WRITE PC 537170308 | r1+0x8 ---
+537170305:      15 01 07 00 ff ff ff ff if r1 == -0x1 goto +0x7 <.text+0x248c48>
+537170306:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+537170307:      07 02 00 00 ff ff ff ff r2 += -0x1
+537170308:      7b 21 08 00 00 00 00 00 *(u64 *)(r1 + 0x8) = r2
+537170309:      55 02 03 00 00 00 00 00 if r2 != 0x0 goto +0x3 <.text+0x248c48>
+537170310:      b7 02 00 00 28 00 00 00 r2 = 0x28
+537170311:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170312:      85 10 00 00 23 f0 fb ff call -0x40fdd
+537170313:      95 00 00 00 00 00 00 00 exit
+537170314:      79 11 00 00 00 00 00 00 r1 = *(u64 *)(r1 + 0x0)
+--- WRITE PC 537170318 | r1+0x8 ---
+537170315:      15 01 07 00 ff ff ff ff if r1 == -0x1 goto +0x7 <.text+0x248c98>
+537170316:      79 12 08 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x8)
+537170317:      07 02 00 00 ff ff ff ff r2 += -0x1
+537170318:      7b 21 08 00 00 00 00 00 *(u64 *)(r1 + 0x8) = r2
+537170319:      55 02 03 00 00 00 00 00 if r2 != 0x0 goto +0x3 <.text+0x248c98>
+537170320:      b7 02 00 00 20 00 00 00 r2 = 0x20
+537170321:      b7 03 00 00 08 00 00 00 r3 = 0x8
+537170322:      85 10 00 00 19 f0 fb ff call -0x40fe7
+537170323:      95 00 00 00 00 00 00 00 exit
+537170324:      85 00 00 00 94 2d 53 85 call -0x7aacd26c
+
+====================================================================================================
+7. BUILDER - POSIBLE DISCRIMINANTE 0 (CreateAccount)
+PC RANGE: 537169369-537170325
+PATTERN: \*\(u32 \*\)\(r\d+ \+ 0x0{1,2}\) = 0x0
+HITS: 1
+====================================================================================================
+--- HIT PC 537169628 ---
+537169625:      bf 73 00 00 00 00 00 00 r3 = r7
+537169626:      79 a7 10 f0 00 00 00 00 r7 = *(u64 *)(r10 - 0xff0)
+537169627:      05 00 ed ff 00 00 00 00 goto -0x13 <.text+0x247648>
+537169628:      62 00 00 00 00 00 00 00 *(u32 *)(r0 + 0x0) = 0x0
+537169629:      b7 07 00 00 04 00 00 00 r7 = 0x4
+537169630:      7a 0a 10 f0 04 00 00 00 *(u64 *)(r10 - 0xff0) = 0x4
+537169631:      79 36 28 00 00 00 00 00 r6 = *(u64 *)(r3 + 0x28)
+537169632:      b5 08 51 01 0b 00 00 00 if r8 <= 0xb goto +0x151 <.text+0x248190>
+537169633:      0f 70 00 00 00 00 00 00 r0 += r7
+537169634:      7b 60 00 00 00 00 00 00 *(u64 *)(r0 + 0x0) = r6
+
+====================================================================================================
+8. TRAZA DE 0x27ff (10239) EN CALLER1 / HELPER / POST-HELPER
+PC RANGE: 536967115-537171900
+PATTERN: 0x27ff
+HITS: 1
+====================================================================================================
+--- HIT PC 536967154 ---
+536967151:      7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+536967152:      bf a1 00 00 00 00 00 00 r1 = r10
+536967153:      07 01 00 00 00 f1 ff ff r1 += -0xf00
+536967154:      b7 05 00 00 ff 27 00 00 r5 = 0x27ff
+536967155:      85 10 00 00 a2 19 03 00 call 0x319a2
+536967156:      79 a1 80 f1 00 00 00 00 r1 = *(u64 *)(r10 - 0xe80)
+536967157:      79 12 00 00 00 00 00 00 r2 = *(u64 *)(r1 + 0x0)
+536967158:      07 02 00 00 01 00 00 00 r2 += 0x1
+536967159:      b7 03 00 00 01 00 00 00 r3 = 0x1
+536967160:      15 02 01 00 00 00 00 00 if r2 == 0x0 goto +0x1 <.text+0xbbfd0>
+
+====================================================================================================
+9. TRAZA DE 0x3e230 (254512) EN CALLER1 / HELPER / POST-HELPER
+PC RANGE: 536967115-537171900
+PATTERN: 0x3e230
+HITS: 1
+====================================================================================================
+--- HIT PC 536967116 ---
+536967113:      55 02 d1 fe 00 00 00 00 if r2 != 0x0 goto -0x12f <.text+0xbb4d8>
+536967114:      05 00 cd fe 00 00 00 00 goto -0x133 <.text+0xbb4c0>
+536967115:      b7 02 00 00 00 00 00 00 r2 = 0x0
+536967116:      b7 03 00 00 30 e2 03 00 r3 = 0x3e230
+536967117:      b7 04 00 00 00 00 00 00 r4 = 0x0
+536967118:      85 10 00 00 21 46 03 00 call 0x34621
+536967119:      b7 01 00 00 01 00 00 00 r1 = 0x1
+536967120:      55 02 01 00 00 00 00 00 if r2 != 0x0 goto +0x1 <.text+0xbbe90>
+536967121:      b7 01 00 00 00 00 00 00 r1 = 0x0
+536967122:      57 01 00 00 01 00 00 00 r1 &= 0x1
+
+====================================================================================================
+10. CONTEXTO sol_get_rent_sysvar
+PC: 537171008
+====================================================================================================
+537170997:      07 01 00 00 ff ff ff ff r1 += -0x1
+537170998:      7b 17 00 00 00 00 00 00 *(u64 *)(r7 + 0x0) = r1
+537170999:      05 00 ee ff 00 00 00 00 goto -0x12 <.text+0x24a130>
+537171000:      bf 16 00 00 00 00 00 00 r6 = r1
+537171001:      18 01 00 00 00 00 00 00 00 00 00 00 00 00 00 40 r1 = 0x4000000000000000 ll
+537171003:      7b 1a 08 f0 00 00 00 00 *(u64 *)(r10 - 0xff8) = r1
+537171004:      72 0a 10 f0 32 00 00 00 *(u8 *)(r10 - 0xff0) = 0x32
+537171005:      7a 0a 00 f0 98 0d 00 00 *(u64 *)(r10 - 0x1000) = 0xd98
+537171006:      bf a1 00 00 00 00 00 00 r1 = r10
+537171007:      07 01 00 00 00 f0 ff ff r1 += -0x1000
+537171008:      85 00 00 00 f6 88 71 bf call -0x408e770a
+537171009:      bf 61 00 00 00 00 00 00 r1 = r6
+537171010:      07 01 00 00 08 00 00 00 r1 += 0x8
+537171011:      15 00 04 00 00 00 00 00 if r0 == 0x0 goto +0x4 <.text+0x24a240>
+537171012:      bf 02 00 00 00 00 00 00 r2 = r0
+537171013:      85 10 00 00 3d 04 00 00 call 0x43d
+537171014:      b7 01 00 00 01 00 00 00 r1 = 0x1
+537171015:      05 00 07 00 00 00 00 00 goto +0x7 <.text+0x24a278>
+537171016:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537171017:      7b 21 10 00 00 00 00 00 *(u64 *)(r1 + 0x10) = r2
+537171018:      79 a2 08 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff8)
+537171019:      7b 21 08 00 00 00 00 00 *(u64 *)(r1 + 0x8) = r2
+537171020:      79 a2 00 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0x1000)
+
+====================================================================================================
+11. CONTEXTO sol_invoke_signed_rust
+PC: 537171841
+====================================================================================================
+537171829:      79 71 08 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x8)
+537171830:      7b 1a 40 f0 00 00 00 00 *(u64 *)(r10 - 0xfc0) = r1
+537171831:      79 71 10 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x10)
+537171832:      7b 1a 48 f0 00 00 00 00 *(u64 *)(r10 - 0xfb8) = r1
+537171833:      79 71 18 00 00 00 00 00 r1 = *(u64 *)(r7 + 0x18)
+537171834:      7b 1a 50 f0 00 00 00 00 *(u64 *)(r10 - 0xfb0) = r1
+537171835:      bf a1 00 00 00 00 00 00 r1 = r10
+537171836:      07 01 00 00 08 f0 ff ff r1 += -0xff8
+537171837:      79 a2 78 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xf88)
+537171838:      79 a3 70 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xf90)
+537171839:      79 a4 68 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xf98)
+537171840:      79 a5 80 f0 00 00 00 00 r5 = *(u64 *)(r10 - 0xf80)
+537171841:      85 00 00 00 92 90 44 d7 call -0x28bb6f6e
+537171842:      15 00 0f 00 00 00 00 00 if r0 == 0x0 goto +0xf <.text+0x24bc90>
+537171843:      bf 81 00 00 00 00 00 00 r1 = r8
+537171844:      bf 02 00 00 00 00 00 00 r2 = r0
+537171845:      85 10 00 00 fd 00 00 00 call 0xfd
+537171846:      79 a2 10 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xff0)
+537171847:      15 02 04 00 00 00 00 00 if r2 == 0x0 goto +0x4 <.text+0x24bc60>
+537171848:      27 02 00 00 22 00 00 00 r2 *= 0x22
+537171849:      79 a1 08 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xff8)
+537171850:      b7 03 00 00 01 00 00 00 r3 = 0x1
+537171851:      85 10 00 00 20 ea fb ff call -0x415e0
+537171852:      79 a2 28 f0 00 00 00 00 r2 = *(u64 *)(r10 - 0xfd8)
+537171853:      15 02 03 00 00 00 00 00 if r2 == 0x0 goto +0x3 <.text+0x24bc88>
+
+====================================================================================================
+12. OPTIONAL ELF HEADER SCAN
+====================================================================================================
+[NO ELF .so FOUND IN NEARBY PATHS]
+
+====================================================================================================
+ROUND20AAG COMPLETE - READ ONLY - NO TRANSACTIONS
+====================================================================================================
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
