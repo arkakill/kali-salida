@@ -1,0 +1,770 @@
+DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ SCRIPT="round20aah_createaccount_source_chain.py"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+# 8audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$SCRIPT" ]; do
+>   SCRIPT="round20aah_createaccount_source_chain_${N}.py"
+>   N=$((N + 1))
+F> done
+UEaudit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+Naudit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cat > "$SCRIPT" <<'PY'
+> from pathlib import Path
+f> import hashlib
+> import re
+"0x3e1b0",> import sys
+>
+ > SRC = Path("round20e_bpf_analysis/disassembly.txt")
+> EXPECTED = "3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055"
+>
+> if not SRC.is_file():
+>     sys.exit(f"[ERROR] No existe {SRC}")
+>
+> raw = SRC.read_bytes()
+> sha = hashlib.sha256(raw).hexdigest()
+>
+> if sha != EXPECTED:
+>     sys.exit(f"[STOP] SHA256 inesperado: {sha}")
+>
+> parsed = []
+> for line in raw.decode("utf-8", errors="replace").splitlines():
+>     m = re.match(r"^\s*(\d+):", line)
+>     if m:
+>         parsed.append((int(m.group(1)), line))
+>
+> by_pc = {pc: line for pc, line in parsed}
+>
+> def target_of(pc, line):
+>     m = re.search(r"\bcall\s+(-?0x[0-9a-fA-F]+)", line)
+>     if not m:
+>         return None
+>     return pc + 1 + int(m.group(1), 16)
+>
+> out = []
+>
+> def add(text=""):
+chat y pega el con>     out.append(str(text))
+>
+> def show_range(title, lo, hi):
+>     add()
+>     add("=" * 105)
+>     add(title)
+>     add(f"PC {lo} - {hi}")
+>     add("=" * 105)
+>     count = 0
+>     for pc, line in parsed:
+>         if lo <= pc <= hi:
+>             add(line)
+>             count += 1
+>     add(f"INSTRUCCIONES: {count}")
+>
+> add("=" * 105)
+> add("DAWN ROUND20AAH - CREATEACCOUNT SOURCE CHAIN")
+> add("READ ONLY - NO TRANSACTIONS")
+> add(f"DISASSEMBLY: {SRC}")
+> add(f"SHA256: {sha}")
+> add(f"INSTRUCTIONS: {len(parsed)}")
+>
+> # 1. Caller1: creación de la estructura que acaba en CreateAccount.
+> show_range("CALLER1 - PDA / CREATEACCOUNT / CONSTRUCCION DE ARGUMENTOS",
+>            536966580, 536967260)
+>
+> # 2. Caller34: segundo camino que llega al mismo constructor.
+> show_range("CALLER34 - ACCOUNT INFOS / METAS / CREATEACCOUNT",
+>            537167560, 537167740)
+>
+> # 3. Serializador: variante CreateAccount y campos de origen.
+> show_range("SERIALIZER - RAMA CREATEACCOUNT",
+>            537169610, 537169675)
+>
+> show_range("SERIALIZER - COPIA DE CAMPOS Y OBJETO INTERMEDIO",
+>            537169860, 537169900)
+>
+> # 4. Constructor, metas y wrapper CPI.
+> show_range("CREATEACCOUNT BUILDER",
+>            537170320, 537170430)
+>
+> show_range("CPI WRAPPER - VALIDACIONES Y ARGUMENTOS",
+>            537170500, 537170620)
+>
+> show_range("COMMON CPI SHIM - INVOKE SIGNED",
+>            537171730, 537171855)
+>
+> show_range("RENT SYSVAR HELPER",
+>            537171000, 537171025)
+>
+> # 5. Allocator usado por el constructor.
+> show_range("ALLOCATOR - TARGET 536904061",
+>            536904040, 536904125)
+>
+> # 6. Destinos de las llamadas importantes de Caller1 y Caller34.
+> callsites = [
+>     536967118, 536967125, 536967128, 536967132,
+>     536967135, 536967143, 536967155,
+>     537167608, 537167615, 537167621, 537167631,
+>     537170331, 537170334, 537170378, 537170421
+> ]
+>
+> targets = set()
+> add()
+> add("=" * 105)
+> add("CALLSITES IMPORTANTES Y DESTINOS CALCULADOS")
+> add("=" * 105)
+>
+> for pc in callsites:
+>     line = by_pc.get(pc)
+>     if not line:
+>         add(f"[MISSING] PC {pc}")
+>         continue
+>     dst = target_of(pc, line)
+>     add(line)
+>     add(f"    TARGET PC: {dst}")
+>     if dst is not None:
+>         targets.add(dst)
+>
+> # Cuerpos iniciales de los helpers que alimentan Caller1.
+> add()
+> add("=" * 105)
+> add("HELPERS LLAMADOS POR CALLER1 - PRIMERAS 85 INSTRUCCIONES")
+> add("=" * 105)
+>
+> for dst in sorted(targets):
+>     if dst in by_pc:
+>         add()
+>         add("-" * 90)
+>         add(f"TARGET PC {dst}")
+>         add("-" * 90)
+>         count = 0
+>         for pc, line in parsed:
+>             if dst <= pc <= dst + 84:
+>                 add(line)
+>                 count += 1
+>         add(f"INSTRUCCIONES EXTRAIDAS: {count}")
+>     else:
+>         add(f"[TARGET NO ENCONTRADO] {dst}")
+>
+> # 7. Campos locales usados para preparar la estructura de Caller1.
+> add()
+> add("=" * 105)
+> add("CALLER1 - REFERENCIAS A LOS SLOTS DE STACK RELEVANTES")
+> add("=" * 105)
+>
+> patterns = [
+>     "-0xf00", "-0xef8", "-0xf08", "-0xe88",
+>     "-0xe58", "-0xe80", "-0xe50", "-0xe20",
+>     "-0xf10", "-0xe10", "-0xe00"
+> ]
+>
+> hits = 0
+> for pc, line in parsed:
+>     if 536966300 <= pc <= 536967260:
+>         if any(p in line for p in patterns):
+>             add(line)
+>             hits += 1
+>
+> add(f"REFERENCIAS ENCONTRADAS: {hits}")
+>
+> # 8. Constantes críticas y cantidad de apariciones.
+> add()
+> add("=" * 105)
+> add("CONSTANTES CRITICAS - FRECUENCIA Y PCs")
+> add("=" * 105)
+>
+> for value in ["0x27ff", "0x3e230", "0x3e1b0", "0x2920",
+>               "0x11bb8", "0x2088", "0x5c20"]:
+>     found = [(pc, line) for pc, line in parsed if value in line]
+>     add(f"\n{value} | HITS {len(found)}")
+>     for pc, line in found[:30]:
+>         add(line)
+>
+> add()
+> add("=" * 105)
+> add("FIN DEL INFORME")
+> add("=" * 105)
+>
+> print("\n".join(out))
+> PY
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ OUT="ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN.txt"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$OUT" ]; do
+>   OUT="ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN_${N}.txt"
+>   N=$((N + 1))
+> done
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 -u "$SCRIPT" > "$OUT" || {
+>   echo "ERROR ejecutando el análisis. Revisa el mensaje anterior."
+>   exit 1
+> }
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "INFORME CREADO: $OUT"
+INFORME CREADO: ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN.txt
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "SHA256 DEL INFORME:"
+SHA256 DEL INFORME:
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ sha256sum "$OUT"
+3569aa3f7fe2e4ad3351e5aa4c587c433b2aecb8dc9aba7541e8b9678038c0e3  ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN.txt
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ clip.exe < "$OUT"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo
+
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "INFORME COPIADO AL PORTAPAPELES."
+INFORME COPIADO AL PORTAPAPELES.
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "Vuelve al chat y pega el contenido con CTRL+V."
+Vuelve al chat y pega el contenido con CTRL+V.
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ SCRIPT="round20aah_createaccount_source_chain.py"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$SCRIPT" ]; do
+>   SCRIPT="round20aah_createaccount_source_chain_${N}.py"
+>   N=$((N + 1))
+> done
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cat > "$SCRIPT" <<'PY'
+> from pathlib import Path
+> import hashlib
+> import re
+> import sys
+>
+> SRC = Path("round20e_bpf_analysis/disassembly.txt")
+> EXPECTED = "3da3ac2049550151642c0caed9d1532b0b140ae6868f5f312a27f183ea0c5055"
+>
+|> if not SRC.is_file():
+>     sys.exit(f"[ERROR] No existe {SRC}")
+>
+> raw = SRC.read_bytes()
+> sha = hashlib.sha256(raw).hexdigest()
+>
+> if sha != EXPECTED:
+>     sys.exit(f"[STOP] SHA256 inesperado: {sha}")
+>
+C> parsed = []
+> for line in raw.decode("utf-8", errors="replace").splitlines():
+>     m = re.match(r"^\s*(\d+):", line)
+>     if m:
+>         parsed.append((int(m.group(1)), line))
+>
+d> by_pc = {pc: line for pc, line in parsed}
+r>
+.> def target_of(pc, line):
+>     m = re.search(r"\bcall\s+(-?0x[0-9a-fA-F]+)", line)
+>     if not m:
+>         return None
+>     return pc + 1 + int(m.group(1), 16)
+>
+> out = []
+>
+> def add(text=""):
+>     out.append(str(text))
+>
+> def show_range(title, lo, hi):
+>     add()
+>     add("=" * 105)
+>     add(title)
+>     add(f"PC {lo} - {hi}")
+>     add("=" * 105)
+>     count = 0
+>     for pc, line in parsed:
+>         if lo <= pc <= hi:
+>             add(line)
+>             count += 1
+>     add(f"INSTRUCCIONES: {count}")
+>
+> add("=" * 105)
+> add("DAWN ROUND20AAH - CREATEACCOUNT SOURCE CHAIN")
+> add("READ ONLY - NO TRANSACTIONS")
+> add(f"DISASSEMBLY: {SRC}")
+> add(f"SHA256: {sha}")
+> add(f"INSTRUCTIONS: {len(parsed)}")
+>
+> # 1. Caller1: creación de la estructura que acaba en CreateAccount.
+> show_range("CALLER1 - PDA / CREATEACCOUNT / CONSTRUCCION DE ARGUMENTOS",
+>            536966580, 536967260)
+>
+> # 2. Caller34: segundo camino que llega al mismo constructor.
+> show_range("CALLER34 - ACCOUNT INFOS / METAS / CREATEACCOUNT",
+>            537167560, 537167740)
+>
+> # 3. Serializador: variante CreateAccount y campos de origen.
+> show_range("SERIALIZER - RAMA CREATEACCOUNT",
+>            537169610, 537169675)
+>
+> show_range("SERIALIZER - COPIA DE CAMPOS Y OBJETO INTERMEDIO",
+>            537169860, 537169900)
+>
+> # 4. Constructor, metas y wrapper CPI.
+> show_range("CREATEACCOUNT BUILDER",
+>            537170320, 537170430)
+>
+> show_range("CPI WRAPPER - VALIDACIONES Y ARGUMENTOS",
+>            537170500, 537170620)
+>
+> show_range("COMMON CPI SHIM - INVOKE SIGNED",
+>            537171730, 537171855)
+>
+> show_range("RENT SYSVAR HELPER",
+>            537171000, 537171025)
+>
+> # 5. Allocator usado por el constructor.
+> show_range("ALLOCATOR - TARGET 536904061",
+>            536904040, 536904125)
+>
+> # 6. Destinos de las llamadas importantes de Caller1 y Caller34.
+> callsites = [
+>     536967118, 536967125, 536967128, 536967132,
+>     536967135, 536967143, 536967155,
+>     537167608, 537167615, 537167621, 537167631,
+>     537170331, 537170334, 537170378, 537170421
+> ]
+>
+> targets = set()
+> add()
+> add("=" * 105)
+> add("CALLSITES IMPORTANTES Y DESTINOS CALCULADOS")
+> add("=" * 105)
+>
+> for pc in callsites:
+>     line = by_pc.get(pc)
+>     if not line:
+>         add(f"[MISSING] PC {pc}")
+>         continue
+>     dst = target_of(pc, line)
+>     add(line)
+>     add(f"    TARGET PC: {dst}")
+>     if dst is not None:
+>         targets.add(dst)
+>
+> # Cuerpos iniciales de los helpers que alimentan Caller1.
+> add()
+> add("=" * 105)
+> add("HELPERS LLAMADOS POR CALLER1 - PRIMERAS 85 INSTRUCCIONES")
+> add("=" * 105)
+>
+> for dst in sorted(targets):
+>     if dst in by_pc:
+>         add()
+>         add("-" * 90)
+>         add(f"TARGET PC {dst}")
+>         add("-" * 90)
+>         count = 0
+>         for pc, line in parsed:
+>             if dst <= pc <= dst + 84:
+>                 add(line)
+>                 count += 1
+>         add(f"INSTRUCCIONES EXTRAIDAS: {count}")
+>     else:
+>         add(f"[TARGET NO ENCONTRADO] {dst}")
+>
+> # 7. Campos locales usados para preparar la estructura de Caller1.
+> add()
+> add("=" * 105)
+> add("CALLER1 - REFERENCIAS A LOS SLOTS DE STACK RELEVANTES")
+> add("=" * 105)
+>
+> patterns = [
+>     "-0xf00", "-0xef8", "-0xf08", "-0xe88",
+>     "-0xe58", "-0xe80", "-0xe50", "-0xe20",
+>     "-0xf10", "-0xe10", "-0xe00"
+> ]
+>
+> hits = 0
+> for pc, line in parsed:
+>     if 536966300 <= pc <= 536967260:
+>         if any(p in line for p in patterns):
+>             add(line)
+>             hits += 1
+>
+> add(f"REFERENCIAS ENCONTRADAS: {hits}")
+>
+> # 8. Constantes críticas y cantidad de apariciones.
+> add()
+> add("=" * 105)
+> add("CONSTANTES CRITICAS - FRECUENCIA Y PCs")
+> add("=" * 105)
+>
+> for value in ["0x27ff", "0x3e230", "0x3e1b0", "0x2920",
+>               "0x11bb8", "0x2088", "0x5c20"]:
+>     found = [(pc, line) for pc, line in parsed if value in line]
+>     add(f"\n{value} | HITS {len(found)}")
+>     for pc, line in found[:30]:
+>         add(line)
+>
+> add()
+> add("=" * 105)
+> add("FIN DEL INFORME")
+> add("=" * 105)
+>
+> print("\n".join(out))
+> PY
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ OUT="ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN.txt"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ N=1
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ while [ -e "$OUT" ]; do
+>   OUT="ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN_${N}.txt"
+>   N=$((N + 1))
+> done
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 -u "$SCRIPT" > "$OUT" || {
+>   echo "ERROR ejecutando el análisis. Revisa el mensaje anterior."
+>   exit 1
+> }
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "INFORME CREADO: $OUT"
+INFORME CREADO: ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN_1.txt
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "SHA256 DEL INFORME:"
+SHA256 DEL INFORME:
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ sha256sum "$OUT"
+3569aa3f7fe2e4ad3351e5aa4c587c433b2aecb8dc9aba7541e8b9678038c0e3  ROUND20AAH_CREATEACCOUNT_SOURCE_CHAIN_1.txt
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ clip.exe < "$OUT"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo
+
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "INFORME COPIADO AL PORTAPAPELES."
+INFORME COPIADO AL PORTAPAPELES.
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "Vuelve al chat y pega el contenido con CTRL+V."
+Vuelve al chat y pega el contenido con CTRL+V.
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 - <<'PY'
+> import base64
+> import hashlib
+> import json
+> import struct
+> import urllib.request
+> from pathlib import Path
+>
+ > RPC = "https://api.mainnet-beta.solana.com"
+>
+,> PROGRAM_ID = "sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD"
+> EXPECTED_PROGRAMDATA = "36EV3EKoArMVsWQNonccP68eEN2jRoQdPxj46JjmC4cA"
+> LOADER = "BPFLoaderUpgradeab1e11111111111111111111111"
+>
+E> EXPECTED_LOCAL_SHA = (
+>     "c89475183d2e3a555c8d5f7f126165b3e10a9b7507bfcd7d2bd90b890e91c89f"
+> )
+>
+> LOCAL_BIN = Path(
+>     "round20b_exponent_hook_evidence/EXPONENT_STRATEGY_VAULT.so"
+> )
+>
+> def b58encode(data):
+>     alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+>     zeros = len(data) - len(data.lstrip(b"\x00"))
+>     n = int.from_bytes(data, "big")
+>     result = ""
+>     while n:
+>         n, rem = divmod(n, 58)
+>         result = alphabet[rem] + result
+>     return "1" * zeros + result
+>
+> def rpc(method, params):
+>     body = json.dumps({
+>         "jsonrpc": "2.0",
+>         "id": 1,
+>         "method": method,
+>         "params": params
+>     }).encode()
+>
+>     req = urllib.request.Request(
+>         RPC,
+>         data=body,
+>         headers={"Content-Type": "application/json"}
+>     )
+>
+>     with urllib.request.urlopen(req, timeout=120) as response:
+>         obj = json.loads(response.read())
+>
+>     if "error" in obj:
+>         raise RuntimeError(obj["error"])
+>
+>     return obj["result"]
+>
+> def account_data(pubkey):
+>     result = rpc(
+>         "getAccountInfo",
+>         [pubkey, {"encoding": "base64", "commitment": "finalized"}]
+>     )
+>
+>     value = result.get("value")
+>     if value is None:
+>         raise RuntimeError(f"Cuenta no encontrada: {pubkey}")
+>
+>     encoded = value["data"][0]
+>     raw = base64.b64decode(encoded)
+>
+>     return result["context"]["slot"], value, raw
+>
+> print("=" * 90)
+> print("DAWN - MAINNET PROGRAM / PROGRAMDATA INTEGRITY CHECK")
+> print("READ ONLY - NO TRANSACTIONS")
+> print("=" * 90)
+>
+> try:
+>     program_slot, program_info, program_raw = account_data(PROGRAM_ID)
+>
+>     print("RPC CONTEXT SLOT:", program_slot)
+>     print("PROGRAM:", PROGRAM_ID)
+>     print("PROGRAM OWNER:", program_info["owner"])
+>
+>     if program_info["owner"] != LOADER:
+>         raise RuntimeError("El programa no pertenece al Upgradeable BPF Loader esperado.")
+>
+>     if len(program_raw) < 36:
+>         raise RuntimeError("Datos del programa demasiado cortos.")
+>
+>     program_state = struct.unpack_from("<I", program_raw, 0)[0]
+>     if program_state != 2:
+>         raise RuntimeError(f"Estado Program inesperado: {program_state}")
+>
+>     derived_programdata = b58encode(program_raw[4:36])
+>     print("PROGRAMDATA DERIVADO:", derived_programdata)
+>     print("PROGRAMDATA ESPERADO:", EXPECTED_PROGRAMDATA)
+>     print("PROGRAMDATA COINCIDE:", derived_programdata == EXPECTED_PROGRAMDATA)
+>
+>     pd_slot, pd_info, pd_raw = account_data(derived_programdata)
+>
+>     print("\nPROGRAMDATA CONTEXT SLOT:", pd_slot)
+>     print("PROGRAMDATA OWNER:", pd_info["owner"])
+>
+>     if pd_info["owner"] != LOADER:
+>         raise RuntimeError("ProgramData no pertenece al Upgradeable BPF Loader.")
+>
+>     if len(pd_raw) < 45:
+>         raise RuntimeError("ProgramData demasiado corto para contener la cabecera.")
+>
+>     pd_state = struct.unpack_from("<I", pd_raw, 0)[0]
+>     if pd_state != 3:
+>         raise RuntimeError(f"Estado ProgramData inesperado: {pd_state}")
+>
+>     deployment_slot = struct.unpack_from("<Q", pd_raw, 4)[0]
+>     authority_option = pd_raw[12]
+>
+>     print("DEPLOYMENT SLOT:", deployment_slot)
+>
+>     if authority_option == 1:
+>         authority = b58encode(pd_raw[13:45])
+>     elif authority_option == 0:
+>         authority = None
+>     else:
+>         raise RuntimeError(f"Option authority inválida: {authority_option}")
+>
+>     print("UPGRADE AUTHORITY:", authority or "NONE")
+>
+>     elf = pd_raw[45:]
+>     chain_sha = hashlib.sha256(elf).hexdigest()
+>
+>     print("\nELF ON-CHAIN SIZE:", len(elf))
+>     print("ELF ON-CHAIN SHA256:", chain_sha)
+>
+>     print("\nLAB BINARY:", LOCAL_BIN)
+>     if LOCAL_BIN.is_file():
+>         local_sha = hashlib.sha256(LOCAL_BIN.read_bytes()).hexdigest()
+>         print("LAB BINARY SIZE:", LOCAL_BIN.stat().st_size)
+>         print("LAB BINARY SHA256:", local_sha)
+>         print("EXPECTED PREVIOUS LAB SHA256:", EXPECTED_LOCAL_SHA)
+>         print("LOCAL MATCHES PREVIOUS HASH:", local_sha == EXPECTED_LOCAL_SHA)
+>         print("LOCAL MATCHES CURRENT MAINNET:", local_sha == chain_sha)
+>     else:
+>         print("[NO ENCONTRADO] No está el .so en la ruta esperada.")
+>
+>     print("\nON-CHAIN ELF MATCHES PREVIOUS LAB HASH:",
+>           chain_sha == EXPECTED_LOCAL_SHA)
+>
+> except Exception as exc:
+>     print("\n[ERROR DE VERIFICACION]")
+>     print(type(exc).__name__ + ":", exc)
+>     print("No se ha enviado ninguna transacción ni se ha cambiado estado.")
+> PY
+==========================================================================================
+DAWN - MAINNET PROGRAM / PROGRAMDATA INTEGRITY CHECK
+READ ONLY - NO TRANSACTIONS
+==========================================================================================
+RPC CONTEXT SLOT: 485113153
+PROGRAM: sVau1tXvayVWfotzm9Ahcv2qfnnfRWttt78BCnNC6dD
+PROGRAM OWNER: BPFLoaderUpgradeab1e11111111111111111111111
+PROGRAMDATA DERIVADO: 36EV3EKoArMVsWQNonccP68eEN2jRoQdPxj46JjmC4cA
+PROGRAMDATA ESPERADO: 36EV3EKoArMVsWQNonccP68eEN2jRoQdPxj46JjmC4cA
+PROGRAMDATA COINCIDE: True
+
+PROGRAMDATA CONTEXT SLOT: 485113156
+PROGRAMDATA OWNER: BPFLoaderUpgradeab1e11111111111111111111111
+DEPLOYMENT SLOT: 483838309
+UPGRADE AUTHORITY: 62zLwJ1xBfsUkhLuBtxgdd8xvhrJ19suDBxviXG95baN
+
+ELF ON-CHAIN SIZE: 2574920
+ELF ON-CHAIN SHA256: c89475183d2e3a555c8d5f7f126165b3e10a9b7507bfcd7d2bd90b890e91c89f
+
+LAB BINARY: round20b_exponent_hook_evidence/EXPONENT_STRATEGY_VAULT.so
+LAB BINARY SIZE: 2574920
+LAB BINARY SHA256: c89475183d2e3a555c8d5f7f126165b3e10a9b7507bfcd7d2bd90b890e91c89f
+EXPECTED PREVIOUS LAB SHA256: c89475183d2e3a555c8d5f7f126165b3e10a9b7507bfcd7d2bd90b890e91c89f
+LOCAL MATCHES PREVIOUS HASH: True
+LOCAL MATCHES CURRENT MAINNET: True
+
+ON-CHAIN ELF MATCHES PREVIOUS LAB HASH: True
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ cd ~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ AUDIT_DIR="round20_external_vault_audits"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ mkdir -p "$AUDIT_DIR"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ BASE="https://raw.githubusercontent.com/exponent-finance/exponent-audits/main"
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ FILES=(
+>   "ExponentVaults_Audit_adevar.pdf"
+>   "exponent_vaults_audit_extension_adevar.pdf"
+>   "exponent_vaults_audit_may_ottersec.pdf"
+> )
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ for FILE in "${FILES[@]}"; do
+>   echo
+>   echo "DESCARGANDO: $FILE"
+>   curl -fL --retry 2 --connect-timeout 20 --max-time 240 \
+>     "$BASE/$FILE" \
+>     -o "$AUDIT_DIR/$FILE" || {
+>       echo "No se pudo descargar: $FILE"
+>     }
+> done
+
+DESCARGANDO: ExponentVaults_Audit_adevar.pdf
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100  7.10M 100  7.10M   0      0  6.51M      0   00:01   00:01              0
+
+DESCARGANDO: exponent_vaults_audit_extension_adevar.pdf
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100  7.01M 100  7.01M   0      0  7.40M      0                              0
+
+DESCARGANDO: exponent_vaults_audit_may_ottersec.pdf
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+100  1.21M 100  1.21M   0      0  3.41M      0                              0
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo
+
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ echo "HASHES Y TAMAÑOS DE LOS PDF:"
+HASHES Y TAMAÑOS DE LOS PDF:
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ sha256sum "$AUDIT_DIR"/*.pdf 2>/dev/null || true
+db755743ba5165a1a77deae9666bf5c64e213ae75effbd6ed35798e113487c69  round20_external_vault_audits/ExponentVaults_Audit_adevar.pdf
+f88cc617b6e9093fe38b25310637e1b50e4c05b6ba5c46f0d85cb8d93f3df2f4  round20_external_vault_audits/exponent_vaults_audit_extension_adevar.pdf
+dfa16a7377791bac83e0087902bebe683eaa871beb12a0a8b88611157bdb0d30  round20_external_vault_audits/exponent_vaults_audit_may_ottersec.pdf
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ du -h "$AUDIT_DIR"/*.pdf 2>/dev/null || true
+7.2M    round20_external_vault_audits/ExponentVaults_Audit_adevar.pdf
+7.1M    round20_external_vault_audits/exponent_vaults_audit_extension_adevar.pdf
+1.3M    round20_external_vault_audits/exponent_vaults_audit_may_ottersec.pdf
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ if command -v pdftotext >/dev/null 2>&1; then
+>   for PDF in "$AUDIT_DIR"/*.pdf; do
+>     [ -e "$PDF" ] || continue
+>     TXT="${PDF%.pdf}.txt"
+>     echo "EXTRAYENDO: $PDF"
+>     pdftotext -layout "$PDF" "$TXT" || echo "Error extrayendo $PDF"
+>   done
+> elif python3 -c "import fitz" >/dev/null 2>&1; then
+>   python3 - <<'PY'
+> from pathlib import Path
+> import fitz
+>
+> folder = Path("round20_external_vault_audits")
+> for pdf in folder.glob("*.pdf"):
+>     doc = fitz.open(pdf)
+>     text = "\n".join(
+>         f"\n===== PAGE {i+1} =====\n{page.get_text('text')}"
+>         for i, page in enumerate(doc)
+>     )
+>     pdf.with_suffix(".txt").write_text(text, encoding="utf-8")
+>     print("EXTRAIDO:", pdf.name, "| PAGINAS:", len(doc))
+> PY
+> else
+>   echo "No hay pdftotext ni PyMuPDF instalados."
+>   echo "Los PDF quedaron descargados; el texto no fue extraído."
+> fi
+EXTRAYENDO: round20_external_vault_audits/ExponentVaults_Audit_adevar.pdf
+EXTRAYENDO: round20_external_vault_audits/exponent_vaults_audit_extension_adevar.pdf
+EXTRAYENDO: round20_external_vault_audits/exponent_vaults_audit_may_ottersec.pdf
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ python3 - <<'PY'
+> from pathlib import Path
+> import re
+>
+> folder = Path("round20_external_vault_audits")
+> pattern = re.compile(
+>     r"create.?account|lamport|rent|withdraw|authority|privilege|"
+>     r"owner|program.?derived|PDA|signer|bump|vault|deallocate|"
+>     r"token account|initializ|account validation",
+>     re.I
+> )
+>
+> out = []
+> out.append("EXPONENT VAULT - PUBLIC AUDIT KEYWORD REVIEW")
+> out.append("READ ONLY - PDF TEXT EXTRACTION")
+> out.append("")
+>
+> total = 0
+>
+> for txt in sorted(folder.glob("*.txt")):
+>     pages = txt.read_text(errors="replace").split("\f")
+>     out.append("=" * 95)
+>     out.append(txt.name)
+>     out.append("=" * 95)
+>
+>     hits = 0
+>
+>     for page_no, page in enumerate(pages, 1):
+>         lines = page.splitlines()
+>         page_hits = [
+>             i for i, line in enumerate(lines)
+>             if pattern.search(line)
+>         ]
+>
+>         if not page_hits:
+>             continue
+>
+>         out.append(f"\n--- PAGE {page_no} ---")
+>
+>         used = set()
+>         for i in page_hits:
+>             for j in range(max(0, i - 1), min(len(lines), i + 2)):
+>                 used.add(j)
+>
+>         for j in sorted(used):
+>             out.append(lines[j])
+>
+>         hits += len(page_hits)
+>         total += len(page_hits)
+>
+>         if hits >= 300:
+>             out.append("[LIMITE DE 300 COINCIDENCIAS PARA ESTE PDF]")
+>             break
+>
+>     out.append(f"\nCOINCIDENCIAS: {hits}\n")
+>
+> out.append("=" * 95)
+> out.append(f"TOTAL DE COINCIDENCIAS: {total}")
+> out.append("=" * 95)
+>
+> report = Path("ROUND20AAI_PUBLIC_AUDIT_KEYWORD_REVIEW.txt")
+> n = 1
+> while report.exists():
+>     report = Path(f"ROUND20AAI_PUBLIC_AUDIT_KEYWORD_REVIEW_{n}.txt")
+>     n += 1
+>
+> report.write_text("\n".join(out), encoding="utf-8")
+> print("INFORME:", report)
+> print("TOTAL COINCIDENCIAS:", total)
+> PY
+INFORME: ROUND20AAI_PUBLIC_AUDIT_KEYWORD_REVIEW.txt
+TOTAL COINCIDENCIAS: 920
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ REPORT=$(ls -t ROUND20AAI_PUBLIC_AUDIT_KEYWORD_REVIEW*.txt 2>/dev/null | head -n 1)
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$ if [ -n "$REPORT" ]; then
+>   clip.exe < "$REPORT"
+>   echo "INFORME DE AUDITORIAS COPIADO AL PORTAPAPELES: $REPORT"
+> fi
+INFORME DE AUDITORIAS COPIADO AL PORTAPAPELES: ROUND20AAI_PUBLIC_AUDIT_KEYWORD_REVIEW.txt
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
