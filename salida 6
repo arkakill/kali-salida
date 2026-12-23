@@ -1,0 +1,1179 @@
+============================================================================================
+DAWN ROUND20Y2 - CPI PROGRAM_ID FIELD SOURCE SCAN
+READ ONLY - NO TRANSACTIONS
+============================================================================================
+TARGET: 0x2004924e | PC: 537170510
+DIRECT CALLERS: 38
+PROGRAM_ID FIELD: instruction offset +0x30 through +0x4f
+PARSER: strips 8 opcode bytes before analyzing assembly
+
+--------------------------------------------------------------------------------------------
+CALLER 1/38 | PC 536912550
+CALL: 536912550:        85 10 00 00 a7 ef 03 00 call 0x3efa7
+INSTRUCTION POINTER r2: r10 - 0xff8
+
+  PROGRAM_ID +0x30 -> r10 - 0xfc8
+    PC 536912255 [u64] *(u64 *)(r10 - 0xfc8) = r1
+    PC 536912531 [u64] *(u64 *)(r10 - 0xfc8) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xfc0
+    PC 536912249 [u64] *(u64 *)(r10 - 0xfc0) = r1
+    PC 536912533 [u64] *(u64 *)(r10 - 0xfc0) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xfb8
+    PC 536912247 [u64] *(u64 *)(r10 - 0xfb8) = r1
+    PC 536912535 [u64] *(u64 *)(r10 - 0xfb8) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xfb0
+    PC 536912245 [u64] *(u64 *)(r10 - 0xfb0) = r1
+    PC 536912537 [u64] *(u64 *)(r10 - 0xfb0) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536912540:  7b 1a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r1
+    536912541:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536912542:  bf a1 00 00 00 00 00 00 r1 = r10
+    536912543:  07 01 00 00 48 f1 ff ff r1 += -0xeb8
+    536912544:  bf a2 00 00 00 00 00 00 r2 = r10
+    536912545:  07 02 00 00 08 f0 ff ff r2 += -0xff8
+    536912546:  bf a5 00 00 00 00 00 00 r5 = r10
+    536912547:  07 05 00 00 90 f2 ff ff r5 += -0xd70
+    536912548:  bf 73 00 00 00 00 00 00 r3 = r7
+    536912549:  bf 64 00 00 00 00 00 00 r4 = r6
+    536912550:  85 10 00 00 a7 ef 03 00 call 0x3efa7
+
+--------------------------------------------------------------------------------------------
+CALLER 2/38 | PC 536930711
+CALL: 536930711:        85 10 00 00 b6 a8 03 00 call 0x3a8b6
+INSTRUCTION POINTER r2: r10 - 0xff8
+
+  PROGRAM_ID +0x30 -> r10 - 0xfc8
+    PC 536930467 [u64] *(u64 *)(r10 - 0xfc8) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xfc0
+    PC 536930465 [u64] *(u64 *)(r10 - 0xfc0) = r1
+
+  PROGRAM_ID +0x40 -> r10 - 0xfb8
+    PC 536930463 [u8] *(u8 *)(r10 - 0xfb8) = w1
+
+  PROGRAM_ID +0x48 -> r10 - 0xfb0
+    PC 536930457 [u64] *(u64 *)(r10 - 0xfb0) = r1
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536930701:  7a 0a 10 f1 01 00 00 00 *(u64 *)(r10 - 0xef0) = 0x1
+    536930702:  7a 0a 00 f1 11 00 00 00 *(u64 *)(r10 - 0xf00) = 0x11
+    536930703:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536930704:  bf a1 00 00 00 00 00 00 r1 = r10
+    536930705:  07 01 00 00 58 f1 ff ff r1 += -0xea8
+    536930706:  bf a5 00 00 00 00 00 00 r5 = r10
+    536930707:  07 05 00 00 18 f1 ff ff r5 += -0xee8
+    536930708:  bf 72 00 00 00 00 00 00 r2 = r7
+    536930709:  bf 83 00 00 00 00 00 00 r3 = r8
+    536930710:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536930711:  85 10 00 00 b6 a8 03 00 call 0x3a8b6
+
+--------------------------------------------------------------------------------------------
+CALLER 3/38 | PC 536931432
+CALL: 536931432:        85 10 00 00 e5 a5 03 00 call 0x3a5e5
+INSTRUCTION POINTER r2: r10 - 0xe90
+
+  PROGRAM_ID +0x30 -> r10 - 0xe60
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xe58
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xe50
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xe48
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536931422:  7a 0a 10 f1 01 00 00 00 *(u64 *)(r10 - 0xef0) = 0x1
+    536931423:  7a 0a 00 f1 11 00 00 00 *(u64 *)(r10 - 0xf00) = 0x11
+    536931424:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536931425:  bf a1 00 00 00 00 00 00 r1 = r10
+    536931426:  07 01 00 00 58 f1 ff ff r1 += -0xea8
+    536931427:  bf a5 00 00 00 00 00 00 r5 = r10
+    536931428:  07 05 00 00 18 f1 ff ff r5 += -0xee8
+    536931429:  bf 62 00 00 00 00 00 00 r2 = r6
+    536931430:  bf 73 00 00 00 00 00 00 r3 = r7
+    536931431:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536931432:  85 10 00 00 e5 a5 03 00 call 0x3a5e5
+
+--------------------------------------------------------------------------------------------
+CALLER 4/38 | PC 536932135
+CALL: 536932135:        85 10 00 00 26 a3 03 00 call 0x3a326
+LAST EXIT / FUNCTION RESET: 536932044
+INSTRUCTION POINTER r2: r10 - 0xf20
+
+  PROGRAM_ID +0x30 -> r10 - 0xef0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xee8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xee0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xed8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536932125:  7a 0a 20 f0 01 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x1
+    536932126:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536932127:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536932128:  bf a1 00 00 00 00 00 00 r1 = r10
+    536932129:  07 01 00 00 68 f0 ff ff r1 += -0xf98
+    536932130:  bf a5 00 00 00 00 00 00 r5 = r10
+    536932131:  07 05 00 00 28 f0 ff ff r5 += -0xfd8
+    536932132:  bf 72 00 00 00 00 00 00 r2 = r7
+    536932133:  bf 83 00 00 00 00 00 00 r3 = r8
+    536932134:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536932135:  85 10 00 00 26 a3 03 00 call 0x3a326
+
+--------------------------------------------------------------------------------------------
+CALLER 5/38 | PC 536932928
+CALL: 536932928:        85 10 00 00 0d a0 03 00 call 0x3a00d
+LAST EXIT / FUNCTION RESET: 536932776
+INSTRUCTION POINTER r2: r10 - 0xf80
+
+  PROGRAM_ID +0x30 -> r10 - 0xf50
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf48
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf40
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf38
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536932918:  7a 0a 20 f0 01 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x1
+    536932919:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536932920:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536932921:  bf a1 00 00 00 00 00 00 r1 = r10
+    536932922:  07 01 00 00 68 f0 ff ff r1 += -0xf98
+    536932923:  bf a5 00 00 00 00 00 00 r5 = r10
+    536932924:  07 05 00 00 28 f0 ff ff r5 += -0xfd8
+    536932925:  bf 72 00 00 00 00 00 00 r2 = r7
+    536932926:  bf 83 00 00 00 00 00 00 r3 = r8
+    536932927:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536932928:  85 10 00 00 0d a0 03 00 call 0x3a00d
+
+--------------------------------------------------------------------------------------------
+CALLER 6/38 | PC 536934808
+CALL: 536934808:        85 10 00 00 b5 98 03 00 call 0x398b5
+LAST EXIT / FUNCTION RESET: 536934516
+INSTRUCTION POINTER r2: r10 - 0xd00
+
+  PROGRAM_ID +0x30 -> r10 - 0xcd0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xcc8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xcc0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xcb8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536934798:  7a 0a 20 f0 01 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x1
+    536934799:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536934800:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536934801:  bf a1 00 00 00 00 00 00 r1 = r10
+    536934802:  07 01 00 00 58 f0 ff ff r1 += -0xfa8
+    536934803:  bf a5 00 00 00 00 00 00 r5 = r10
+    536934804:  07 05 00 00 10 f1 ff ff r5 += -0xef0
+    536934805:  bf 72 00 00 00 00 00 00 r2 = r7
+    536934806:  bf 83 00 00 00 00 00 00 r3 = r8
+    536934807:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536934808:  85 10 00 00 b5 98 03 00 call 0x398b5
+
+--------------------------------------------------------------------------------------------
+CALLER 7/38 | PC 536935121
+CALL: 536935121:        85 10 00 00 7c 97 03 00 call 0x3977c
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536934984 [u64] *(u64 *)(r10 - 0xf88) = r5
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536934983 [u64] *(u64 *)(r10 - 0xf80) = r0
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536934982 [u64] *(u64 *)(r10 - 0xf78) = r7
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536934981 [u64] *(u64 *)(r10 - 0xf70) = r4
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536935111:  79 15 68 01 00 00 00 00 r5 = *(u64 *)(r1 + 0x168)
+    536935112:  79 11 70 01 00 00 00 00 r1 = *(u64 *)(r1 + 0x170)
+    536935113:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536935114:  07 09 00 00 01 00 00 00 r9 += 0x1
+    536935115:  bf a1 00 00 00 00 00 00 r1 = r10
+    536935116:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536935117:  bf a2 00 00 00 00 00 00 r2 = r10
+    536935118:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536935119:  bf 83 00 00 00 00 00 00 r3 = r8
+    536935120:  bf 94 00 00 00 00 00 00 r4 = r9
+    536935121:  85 10 00 00 7c 97 03 00 call 0x3977c
+
+--------------------------------------------------------------------------------------------
+CALLER 8/38 | PC 536935627
+CALL: 536935627:        85 10 00 00 82 95 03 00 call 0x39582
+LAST EXIT / FUNCTION RESET: 536935299
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536935489 [u64] *(u64 *)(r10 - 0xf88) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536935487 [u64] *(u64 *)(r10 - 0xf80) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536935485 [u64] *(u64 *)(r10 - 0xf78) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536935483 [u64] *(u64 *)(r10 - 0xf70) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536935617:  79 15 38 01 00 00 00 00 r5 = *(u64 *)(r1 + 0x138)
+    536935618:  79 11 40 01 00 00 00 00 r1 = *(u64 *)(r1 + 0x140)
+    536935619:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536935620:  07 07 00 00 01 00 00 00 r7 += 0x1
+    536935621:  bf a1 00 00 00 00 00 00 r1 = r10
+    536935622:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536935623:  bf a2 00 00 00 00 00 00 r2 = r10
+    536935624:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536935625:  bf 83 00 00 00 00 00 00 r3 = r8
+    536935626:  bf 74 00 00 00 00 00 00 r4 = r7
+    536935627:  85 10 00 00 82 95 03 00 call 0x39582
+
+--------------------------------------------------------------------------------------------
+CALLER 9/38 | PC 536936119
+CALL: 536936119:        85 10 00 00 96 93 03 00 call 0x39396
+LAST EXIT / FUNCTION RESET: 536935880
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536935983 [u64] *(u64 *)(r10 - 0xf88) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536935981 [u64] *(u64 *)(r10 - 0xf80) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536935979 [u64] *(u64 *)(r10 - 0xf78) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536935977 [u64] *(u64 *)(r10 - 0xf70) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536936109:  79 15 38 01 00 00 00 00 r5 = *(u64 *)(r1 + 0x138)
+    536936110:  79 11 40 01 00 00 00 00 r1 = *(u64 *)(r1 + 0x140)
+    536936111:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536936112:  07 07 00 00 01 00 00 00 r7 += 0x1
+    536936113:  bf a1 00 00 00 00 00 00 r1 = r10
+    536936114:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536936115:  bf a2 00 00 00 00 00 00 r2 = r10
+    536936116:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536936117:  bf 83 00 00 00 00 00 00 r3 = r8
+    536936118:  bf 74 00 00 00 00 00 00 r4 = r7
+    536936119:  85 10 00 00 96 93 03 00 call 0x39396
+
+--------------------------------------------------------------------------------------------
+CALLER 10/38 | PC 536936580
+CALL: 536936580:        85 10 00 00 c9 91 03 00 call 0x391c9
+LAST EXIT / FUNCTION RESET: 536936317
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536936436 [u64] *(u64 *)(r10 - 0xf88) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536936434 [u64] *(u64 *)(r10 - 0xf80) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536936432 [u64] *(u64 *)(r10 - 0xf78) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536936430 [u64] *(u64 *)(r10 - 0xf70) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536936570:  79 75 68 01 00 00 00 00 r5 = *(u64 *)(r7 + 0x168)
+    536936571:  79 71 70 01 00 00 00 00 r1 = *(u64 *)(r7 + 0x170)
+    536936572:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536936573:  07 08 00 00 01 00 00 00 r8 += 0x1
+    536936574:  bf a1 00 00 00 00 00 00 r1 = r10
+    536936575:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536936576:  bf a2 00 00 00 00 00 00 r2 = r10
+    536936577:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536936578:  bf 63 00 00 00 00 00 00 r3 = r6
+    536936579:  bf 84 00 00 00 00 00 00 r4 = r8
+    536936580:  85 10 00 00 c9 91 03 00 call 0x391c9
+
+--------------------------------------------------------------------------------------------
+CALLER 11/38 | PC 536936927
+CALL: 536936927:        85 10 00 00 6e 90 03 00 call 0x3906e
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536936791 [u64] *(u64 *)(r10 - 0xf88) = r5
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536936790 [u64] *(u64 *)(r10 - 0xf80) = r0
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536936788 [u64] *(u64 *)(r10 - 0xf78) = r6
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536936787 [u64] *(u64 *)(r10 - 0xf70) = r4
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536936917:  79 65 98 01 00 00 00 00 r5 = *(u64 *)(r6 + 0x198)
+    536936918:  79 61 a0 01 00 00 00 00 r1 = *(u64 *)(r6 + 0x1a0)
+    536936919:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536936920:  07 09 00 00 01 00 00 00 r9 += 0x1
+    536936921:  bf a1 00 00 00 00 00 00 r1 = r10
+    536936922:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536936923:  bf a2 00 00 00 00 00 00 r2 = r10
+    536936924:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536936925:  bf 83 00 00 00 00 00 00 r3 = r8
+    536936926:  bf 94 00 00 00 00 00 00 r4 = r9
+    536936927:  85 10 00 00 6e 90 03 00 call 0x3906e
+
+--------------------------------------------------------------------------------------------
+CALLER 12/38 | PC 536937510
+CALL: 536937510:        85 10 00 00 27 8e 03 00 call 0x38e27
+LAST EXIT / FUNCTION RESET: 536937248
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    PC 536937366 [u64] *(u64 *)(r10 - 0xf88) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    PC 536937364 [u64] *(u64 *)(r10 - 0xf80) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    PC 536937362 [u64] *(u64 *)(r10 - 0xf78) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    PC 536937360 [u64] *(u64 *)(r10 - 0xf70) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536937500:  79 75 08 01 00 00 00 00 r5 = *(u64 *)(r7 + 0x108)
+    536937501:  79 71 10 01 00 00 00 00 r1 = *(u64 *)(r7 + 0x110)
+    536937502:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536937503:  07 08 00 00 01 00 00 00 r8 += 0x1
+    536937504:  bf a1 00 00 00 00 00 00 r1 = r10
+    536937505:  07 01 00 00 18 f0 ff ff r1 += -0xfe8
+    536937506:  bf a2 00 00 00 00 00 00 r2 = r10
+    536937507:  07 02 00 00 48 f0 ff ff r2 += -0xfb8
+    536937508:  bf 63 00 00 00 00 00 00 r3 = r6
+    536937509:  bf 84 00 00 00 00 00 00 r4 = r8
+    536937510:  85 10 00 00 27 8e 03 00 call 0x38e27
+
+--------------------------------------------------------------------------------------------
+CALLER 13/38 | PC 536938751
+CALL: 536938751:        85 10 00 00 4e 89 03 00 call 0x3894e
+LAST EXIT / FUNCTION RESET: 536938565
+INSTRUCTION POINTER r2: r10 - 0xf28
+
+  PROGRAM_ID +0x30 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xef0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xee8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xee0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536938741:  55 07 1f 00 02 00 00 00 if r7 != 0x2 goto +0x1f <.text+0x848a8>
+    536938742:  79 65 08 01 00 00 00 00 r5 = *(u64 *)(r6 + 0x108)
+    536938743:  79 61 10 01 00 00 00 00 r1 = *(u64 *)(r6 + 0x110)
+    536938744:  79 a3 b0 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xf50)
+    536938745:  79 a4 b8 f0 00 00 00 00 r4 = *(u64 *)(r10 - 0xf48)
+    536938746:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    536938747:  bf a1 00 00 00 00 00 00 r1 = r10
+    536938748:  07 01 00 00 00 f0 ff ff r1 += -0x1000
+    536938749:  bf a2 00 00 00 00 00 00 r2 = r10
+    536938750:  07 02 00 00 d8 f0 ff ff r2 += -0xf28
+    536938751:  85 10 00 00 4e 89 03 00 call 0x3894e
+
+--------------------------------------------------------------------------------------------
+CALLER 14/38 | PC 536950506
+CALL: 536950506:        85 10 00 00 63 5b 03 00 call 0x35b63
+LAST EXIT / FUNCTION RESET: 536950147
+INSTRUCTION POINTER r2: r10 - 0xf38
+
+  PROGRAM_ID +0x30 -> r10 - 0xf08
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf00
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xef0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536950496:  7a 0a 20 f0 01 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x1
+    536950497:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536950498:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536950499:  bf a1 00 00 00 00 00 00 r1 = r10
+    536950500:  07 01 00 00 b0 f0 ff ff r1 += -0xf50
+    536950501:  bf a5 00 00 00 00 00 00 r5 = r10
+    536950502:  07 05 00 00 28 f0 ff ff r5 += -0xfd8
+    536950503:  79 a2 78 f1 00 00 00 00 r2 = *(u64 *)(r10 - 0xe88)
+    536950504:  bf 63 00 00 00 00 00 00 r3 = r6
+    536950505:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536950506:  85 10 00 00 63 5b 03 00 call 0x35b63
+
+--------------------------------------------------------------------------------------------
+CALLER 15/38 | PC 536950834
+CALL: 536950834:        85 10 00 00 1b 5a 03 00 call 0x35a1b
+LAST EXIT / FUNCTION RESET: 536950639
+INSTRUCTION POINTER r2: r10 - 0xf38
+
+  PROGRAM_ID +0x30 -> r10 - 0xf08
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf00
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xef0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536950824:  7a 0a 20 f0 01 00 00 00 *(u64 *)(r10 - 0xfe0) = 0x1
+    536950825:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536950826:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536950827:  bf a1 00 00 00 00 00 00 r1 = r10
+    536950828:  07 01 00 00 68 f0 ff ff r1 += -0xf98
+    536950829:  bf a5 00 00 00 00 00 00 r5 = r10
+    536950830:  07 05 00 00 28 f0 ff ff r5 += -0xfd8
+    536950831:  bf 82 00 00 00 00 00 00 r2 = r8
+    536950832:  bf 63 00 00 00 00 00 00 r3 = r6
+    536950833:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536950834:  85 10 00 00 1b 5a 03 00 call 0x35a1b
+
+--------------------------------------------------------------------------------------------
+CALLER 16/38 | PC 536963276
+CALL: 536963276:        85 10 00 00 81 29 03 00 call 0x32981
+INSTRUCTION POINTER r2: r10 - 0xea8
+
+  PROGRAM_ID +0x30 -> r10 - 0xe78
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xe70
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xe68
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xe60
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536963266:  7a 0a f8 f0 01 00 00 00 *(u64 *)(r10 - 0xf08) = 0x1
+    536963267:  7a 0a e8 f0 11 00 00 00 *(u64 *)(r10 - 0xf18) = 0x11
+    536963268:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536963269:  bf a1 00 00 00 00 00 00 r1 = r10
+    536963270:  07 01 00 00 40 f1 ff ff r1 += -0xec0
+    536963271:  bf a5 00 00 00 00 00 00 r5 = r10
+    536963272:  07 05 00 00 00 f1 ff ff r5 += -0xf00
+    536963273:  bf 62 00 00 00 00 00 00 r2 = r6
+    536963274:  bf 73 00 00 00 00 00 00 r3 = r7
+    536963275:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536963276:  85 10 00 00 81 29 03 00 call 0x32981
+
+--------------------------------------------------------------------------------------------
+CALLER 17/38 | PC 536967241
+CALL: 536967241:        85 10 00 00 04 1a 03 00 call 0x31a04
+INSTRUCTION POINTER r2: r10 - 0xf00
+
+  PROGRAM_ID +0x30 -> r10 - 0xed0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xec8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xec0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xeb8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536967231:  bf a1 00 00 00 00 00 00 r1 = r10
+    536967232:  07 01 00 00 e8 f0 ff ff r1 += -0xf18
+    536967233:  bf a2 00 00 00 00 00 00 r2 = r10
+    536967234:  07 02 00 00 00 f1 ff ff r2 += -0xf00
+    536967235:  bf a3 00 00 00 00 00 00 r3 = r10
+    536967236:  07 03 00 00 20 f0 ff ff r3 += -0xfe0
+    536967237:  b7 09 00 00 02 00 00 00 r9 = 0x2
+    536967238:  bf a5 00 00 00 00 00 00 r5 = r10
+    536967239:  07 05 00 00 d8 f0 ff ff r5 += -0xf28
+    536967240:  b7 04 00 00 02 00 00 00 r4 = 0x2
+    536967241:  85 10 00 00 04 1a 03 00 call 0x31a04
+
+--------------------------------------------------------------------------------------------
+CALLER 18/38 | PC 536985053
+CALL: 536985053:        85 10 00 00 70 d4 02 00 call 0x2d470
+INSTRUCTION POINTER r2: r10 - 0xf78
+
+  PROGRAM_ID +0x30 -> r10 - 0xf48
+    PC 536984708 [u64] *(u64 *)(r10 - 0xf48) = r1
+    PC 536984779 [u64] *(u64 *)(r10 - 0xf48) = r2
+    PC 536984901 [u64] *(u64 *)(r10 - 0xf48) = r1
+    PC 536984941 [u64] *(u64 *)(r10 - 0xf48) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xf40
+    PC 536984702 [u64] *(u64 *)(r10 - 0xf40) = r1
+    PC 536984777 [u64] *(u64 *)(r10 - 0xf40) = r2
+    PC 536984895 [u64] *(u64 *)(r10 - 0xf40) = r1
+    PC 536984935 [u64] *(u64 *)(r10 - 0xf40) = r1
+
+  PROGRAM_ID +0x40 -> r10 - 0xf38
+    PC 536984700 [u64] *(u64 *)(r10 - 0xf38) = r1
+    PC 536984893 [u64] *(u64 *)(r10 - 0xf38) = r1
+    PC 536984933 [u64] *(u64 *)(r10 - 0xf38) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xf30
+    PC 536984698 [u64] *(u64 *)(r10 - 0xf30) = r1
+    PC 536984891 [u64] *(u64 *)(r10 - 0xf30) = r1
+    PC 536984931 [u64] *(u64 *)(r10 - 0xf30) = r1
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536985043:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536985044:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536985045:  bf a1 00 00 00 00 00 00 r1 = r10
+    536985046:  07 01 00 00 58 f0 ff ff r1 += -0xfa8
+    536985047:  bf a3 00 00 00 00 00 00 r3 = r10
+    536985048:  07 03 00 00 28 f0 ff ff r3 += -0xfd8
+    536985049:  bf a5 00 00 00 00 00 00 r5 = r10
+    536985050:  07 05 00 00 70 f0 ff ff r5 += -0xf90
+    536985051:  bf 92 00 00 00 00 00 00 r2 = r9
+    536985052:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536985053:  85 10 00 00 70 d4 02 00 call 0x2d470
+
+--------------------------------------------------------------------------------------------
+CALLER 19/38 | PC 536985515
+CALL: 536985515:        85 10 00 00 a2 d2 02 00 call 0x2d2a2
+LAST EXIT / FUNCTION RESET: 536985246
+INSTRUCTION POINTER r2: r10 - 0xf78
+
+  PROGRAM_ID +0x30 -> r10 - 0xf48
+    PC 536985315 [u64] *(u64 *)(r10 - 0xf48) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xf40
+    PC 536985313 [u64] *(u64 *)(r10 - 0xf40) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf38
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf30
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536985505:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536985506:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536985507:  bf a1 00 00 00 00 00 00 r1 = r10
+    536985508:  07 01 00 00 58 f0 ff ff r1 += -0xfa8
+    536985509:  bf a3 00 00 00 00 00 00 r3 = r10
+    536985510:  07 03 00 00 28 f0 ff ff r3 += -0xfd8
+    536985511:  bf a5 00 00 00 00 00 00 r5 = r10
+    536985512:  07 05 00 00 70 f0 ff ff r5 += -0xf90
+    536985513:  bf 82 00 00 00 00 00 00 r2 = r8
+    536985514:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536985515:  85 10 00 00 a2 d2 02 00 call 0x2d2a2
+
+--------------------------------------------------------------------------------------------
+CALLER 20/38 | PC 536988508
+CALL: 536988508:        85 10 00 00 f1 c6 02 00 call 0x2c6f1
+INSTRUCTION POINTER r2: r10 - 0xff8
+
+  PROGRAM_ID +0x30 -> r10 - 0xfc8
+    PC 536988313 [u64] *(u64 *)(r10 - 0xfc8) = r1
+    PC 536988403 [u64] *(u64 *)(r10 - 0xfc8) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xfc0
+    PC 536988311 [u64] *(u64 *)(r10 - 0xfc0) = r1
+    PC 536988401 [u64] *(u64 *)(r10 - 0xfc0) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xfb8
+    PC 536988309 [u8] *(u8 *)(r10 - 0xfb8) = w1
+    PC 536988417 [u64] *(u64 *)(r10 - 0xfb8) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xfb0
+    PC 536988303 [u64] *(u64 *)(r10 - 0xfb0) = r1
+    PC 536988415 [u64] *(u64 *)(r10 - 0xfb0) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536988498:  7a 0a 28 f1 01 00 00 00 *(u64 *)(r10 - 0xed8) = 0x1
+    536988499:  7a 0a 18 f1 11 00 00 00 *(u64 *)(r10 - 0xee8) = 0x11
+    536988500:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536988501:  bf a1 00 00 00 00 00 00 r1 = r10
+    536988502:  07 01 00 00 70 f1 ff ff r1 += -0xe90
+    536988503:  bf a5 00 00 00 00 00 00 r5 = r10
+    536988504:  07 05 00 00 30 f1 ff ff r5 += -0xed0
+    536988505:  bf 72 00 00 00 00 00 00 r2 = r7
+    536988506:  bf 83 00 00 00 00 00 00 r3 = r8
+    536988507:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536988508:  85 10 00 00 f1 c6 02 00 call 0x2c6f1
+
+--------------------------------------------------------------------------------------------
+CALLER 21/38 | PC 536989808
+CALL: 536989808:        85 10 00 00 dd c1 02 00 call 0x2c1dd
+LAST EXIT / FUNCTION RESET: 536989535
+INSTRUCTION POINTER r2: r10 - 0xfd8
+
+  PROGRAM_ID +0x30 -> r10 - 0xfa8
+    PC 536989593 [u64] *(u64 *)(r10 - 0xfa8) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xfa0
+    PC 536989591 [u64] *(u64 *)(r10 - 0xfa0) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf98
+    PC 536989607 [u64] *(u64 *)(r10 - 0xf98) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xf90
+    PC 536989605 [u64] *(u64 *)(r10 - 0xf90) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536989798:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536989799:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536989800:  bf a1 00 00 00 00 00 00 r1 = r10
+    536989801:  07 01 00 00 f0 f1 ff ff r1 += -0xe10
+    536989802:  bf a3 00 00 00 00 00 00 r3 = r10
+    536989803:  07 03 00 00 e0 f0 ff ff r3 += -0xf20
+    536989804:  bf a5 00 00 00 00 00 00 r5 = r10
+    536989805:  07 05 00 00 b0 f1 ff ff r5 += -0xe50
+    536989806:  bf 82 00 00 00 00 00 00 r2 = r8
+    536989807:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536989808:  85 10 00 00 dd c1 02 00 call 0x2c1dd
+
+--------------------------------------------------------------------------------------------
+CALLER 22/38 | PC 536990452
+CALL: 536990452:        85 10 00 00 59 bf 02 00 call 0x2bf59
+LAST EXIT / FUNCTION RESET: 536990179
+INSTRUCTION POINTER r2: r10 - 0xf78
+
+  PROGRAM_ID +0x30 -> r10 - 0xf48
+    PC 536990231 [u64] *(u64 *)(r10 - 0xf48) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xf40
+    PC 536990229 [u64] *(u64 *)(r10 - 0xf40) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf38
+    PC 536990246 [u64] *(u64 *)(r10 - 0xf38) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xf30
+    PC 536990244 [u64] *(u64 *)(r10 - 0xf30) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536990442:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536990443:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536990444:  bf a1 00 00 00 00 00 00 r1 = r10
+    536990445:  07 01 00 00 58 f0 ff ff r1 += -0xfa8
+    536990446:  bf a3 00 00 00 00 00 00 r3 = r10
+    536990447:  07 03 00 00 28 f0 ff ff r3 += -0xfd8
+    536990448:  bf a5 00 00 00 00 00 00 r5 = r10
+    536990449:  07 05 00 00 70 f0 ff ff r5 += -0xf90
+    536990450:  bf 82 00 00 00 00 00 00 r2 = r8
+    536990451:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536990452:  85 10 00 00 59 bf 02 00 call 0x2bf59
+
+--------------------------------------------------------------------------------------------
+CALLER 23/38 | PC 536991085
+CALL: 536991085:        85 10 00 00 e0 bc 02 00 call 0x2bce0
+LAST EXIT / FUNCTION RESET: 536990753
+INSTRUCTION POINTER r2: r10 - 0xff8
+
+  PROGRAM_ID +0x30 -> r10 - 0xfc8
+    PC 536990815 [u64] *(u64 *)(r10 - 0xfc8) = r1
+    PC 536990985 [u64] *(u64 *)(r10 - 0xfc8) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xfc0
+    PC 536990809 [u64] *(u64 *)(r10 - 0xfc0) = r1
+    PC 536990983 [u64] *(u64 *)(r10 - 0xfc0) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xfb8
+    PC 536990807 [u64] *(u64 *)(r10 - 0xfb8) = r1
+    PC 536991003 [u64] *(u64 *)(r10 - 0xfb8) = r2
+
+  PROGRAM_ID +0x48 -> r10 - 0xfb0
+    PC 536990805 [u64] *(u64 *)(r10 - 0xfb0) = r1
+    PC 536991002 [u64] *(u64 *)(r10 - 0xfb0) = r3
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536991075:  7a 0a 80 f1 01 00 00 00 *(u64 *)(r10 - 0xe80) = 0x1
+    536991076:  7a 0a 70 f1 11 00 00 00 *(u64 *)(r10 - 0xe90) = 0x11
+    536991077:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536991078:  bf a1 00 00 00 00 00 00 r1 = r10
+    536991079:  07 01 00 00 f0 f0 ff ff r1 += -0xf10
+    536991080:  bf a5 00 00 00 00 00 00 r5 = r10
+    536991081:  07 05 00 00 b0 f0 ff ff r5 += -0xf50
+    536991082:  bf 62 00 00 00 00 00 00 r2 = r6
+    536991083:  bf 73 00 00 00 00 00 00 r3 = r7
+    536991084:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536991085:  85 10 00 00 e0 bc 02 00 call 0x2bce0
+
+--------------------------------------------------------------------------------------------
+CALLER 24/38 | PC 536991667
+CALL: 536991667:        85 10 00 00 9a ba 02 00 call 0x2ba9a
+LAST EXIT / FUNCTION RESET: 536991518
+INSTRUCTION POINTER r2: r10 - 0xfe0
+
+  PROGRAM_ID +0x30 -> r10 - 0xfb0
+    PC 536991561 [u64] *(u64 *)(r10 - 0xfb0) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xfa8
+    PC 536991559 [u64] *(u64 *)(r10 - 0xfa8) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xfa0
+    PC 536991579 [u64] *(u64 *)(r10 - 0xfa0) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xf98
+    PC 536991574 [u64] *(u64 *)(r10 - 0xf98) = r2
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536991657:  7a 0a e0 f0 01 00 00 00 *(u64 *)(r10 - 0xf20) = 0x1
+    536991658:  7a 0a d0 f0 11 00 00 00 *(u64 *)(r10 - 0xf30) = 0x11
+    536991659:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536991660:  bf a1 00 00 00 00 00 00 r1 = r10
+    536991661:  07 01 00 00 28 f1 ff ff r1 += -0xed8
+    536991662:  bf a5 00 00 00 00 00 00 r5 = r10
+    536991663:  07 05 00 00 e8 f0 ff ff r5 += -0xf18
+    536991664:  bf 62 00 00 00 00 00 00 r2 = r6
+    536991665:  bf 83 00 00 00 00 00 00 r3 = r8
+    536991666:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536991667:  85 10 00 00 9a ba 02 00 call 0x2ba9a
+
+--------------------------------------------------------------------------------------------
+CALLER 25/38 | PC 536992043
+CALL: 536992043:        85 10 00 00 22 b9 02 00 call 0x2b922
+LAST EXIT / FUNCTION RESET: 536991760
+INSTRUCTION POINTER r2: r10 - 0xf78
+
+  PROGRAM_ID +0x30 -> r10 - 0xf48
+    PC 536991837 [u64] *(u64 *)(r10 - 0xf48) = r2
+
+  PROGRAM_ID +0x38 -> r10 - 0xf40
+    PC 536991835 [u64] *(u64 *)(r10 - 0xf40) = r2
+
+  PROGRAM_ID +0x40 -> r10 - 0xf38
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf30
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    536992033:  7a 0a 10 f0 11 00 00 00 *(u64 *)(r10 - 0xff0) = 0x11
+    536992034:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    536992035:  bf a1 00 00 00 00 00 00 r1 = r10
+    536992036:  07 01 00 00 58 f0 ff ff r1 += -0xfa8
+    536992037:  bf a3 00 00 00 00 00 00 r3 = r10
+    536992038:  07 03 00 00 28 f0 ff ff r3 += -0xfd8
+    536992039:  bf a5 00 00 00 00 00 00 r5 = r10
+    536992040:  07 05 00 00 70 f0 ff ff r5 += -0xf90
+    536992041:  bf 82 00 00 00 00 00 00 r2 = r8
+    536992042:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    536992043:  85 10 00 00 22 b9 02 00 call 0x2b922
+
+--------------------------------------------------------------------------------------------
+CALLER 26/38 | PC 537052740
+CALL: 537052740:        85 10 00 00 09 cc 01 00 call 0x1cc09
+LAST EXIT / FUNCTION RESET: 537052585
+INSTRUCTION POINTER r2: r10 - 0xfa8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf78
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf70
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf68
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf60
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537052730:  7b 1a 48 f0 00 00 00 00 *(u64 *)(r10 - 0xfb8) = r1
+    537052731:  7a 0a 50 f0 04 00 00 00 *(u64 *)(r10 - 0xfb0) = 0x4
+    537052732:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    537052733:  bf a1 00 00 00 00 00 00 r1 = r10
+    537052734:  07 01 00 00 08 f0 ff ff r1 += -0xff8
+    537052735:  bf a5 00 00 00 00 00 00 r5 = r10
+    537052736:  07 05 00 00 48 f0 ff ff r5 += -0xfb8
+    537052737:  bf 62 00 00 00 00 00 00 r2 = r6
+    537052738:  bf 73 00 00 00 00 00 00 r3 = r7
+    537052739:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    537052740:  85 10 00 00 09 cc 01 00 call 0x1cc09
+
+--------------------------------------------------------------------------------------------
+CALLER 27/38 | PC 537052765
+CALL: 537052765:        85 10 00 00 f0 cb 01 00 call 0x1cbf0
+LAST EXIT / FUNCTION RESET: 537052585
+INSTRUCTION POINTER r2: r10 - 0xf10
+
+  PROGRAM_ID +0x30 -> r10 - 0xee0
+    PC 537052619 [u64] *(u64 *)(r10 - 0xee0) = r1
+
+  PROGRAM_ID +0x38 -> r10 - 0xed8
+    PC 537052613 [u64] *(u64 *)(r10 - 0xed8) = r1
+
+  PROGRAM_ID +0x40 -> r10 - 0xed0
+    PC 537052611 [u64] *(u64 *)(r10 - 0xed0) = r1
+
+  PROGRAM_ID +0x48 -> r10 - 0xec8
+    PC 537052609 [u64] *(u64 *)(r10 - 0xec8) = r1
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537052755:  79 a1 48 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xfb8)
+    537052756:  7b 1a 20 f0 00 00 00 00 *(u64 *)(r10 - 0xfe0) = r1
+    537052757:  7a 0a 00 00 01 00 00 00 *(u64 *)(r10 + 0x0) = 0x1
+    537052758:  bf a1 00 00 00 00 00 00 r1 = r10
+    537052759:  07 01 00 00 30 f0 ff ff r1 += -0xfd0
+    537052760:  bf a5 00 00 00 00 00 00 r5 = r10
+    537052761:  07 05 00 00 20 f0 ff ff r5 += -0xfe0
+    537052762:  bf 62 00 00 00 00 00 00 r2 = r6
+    537052763:  bf 83 00 00 00 00 00 00 r3 = r8
+    537052764:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    537052765:  85 10 00 00 f0 cb 01 00 call 0x1cbf0
+
+--------------------------------------------------------------------------------------------
+CALLER 28/38 | PC 537153126
+CALL: 537153126:        85 10 00 00 e7 43 00 00 call 0x43e7
+INSTRUCTION POINTER r2: r10 - 0xfe0
+
+  PROGRAM_ID +0x30 -> r10 - 0xfb0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xfa8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xfa0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf98
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537153116:  55 01 23 00 00 00 00 00 if r1 != 0x0 goto +0x23 <.text+0x227400>
+    537153117:  79 a3 10 f0 00 00 00 00 r3 = *(u64 *)(r10 - 0xff0)
+    537153118:  79 a1 e0 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xf20)
+    537153119:  15 01 48 00 00 00 00 00 if r1 == 0x0 goto +0x48 <.text+0x227540>
+    537153120:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537153121:  bf a2 00 00 00 00 00 00 r2 = r10
+    537153122:  07 02 00 00 20 f0 ff ff r2 += -0xfe0
+    537153123:  79 a1 d8 f0 00 00 00 00 r1 = *(u64 *)(r10 - 0xf28)
+    537153124:  bf 74 00 00 00 00 00 00 r4 = r7
+    537153125:  79 a5 e8 f0 00 00 00 00 r5 = *(u64 *)(r10 - 0xf18)
+    537153126:  85 10 00 00 e7 43 00 00 call 0x43e7
+
+--------------------------------------------------------------------------------------------
+CALLER 29/38 | PC 537159125
+CALL: 537159125:        85 10 00 00 78 2c 00 00 call 0x2c78
+LAST EXIT / FUNCTION RESET: 537158950
+INSTRUCTION POINTER r2: r10 - 0xf10
+
+  PROGRAM_ID +0x30 -> r10 - 0xee0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xed8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xed0
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xec8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537159115:  85 10 00 00 f5 49 00 00 call 0x49f5
+    537159116:  79 75 08 01 00 00 00 00 r5 = *(u64 *)(r7 + 0x108)
+    537159117:  79 71 10 01 00 00 00 00 r1 = *(u64 *)(r7 + 0x110)
+    537159118:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537159119:  bf a1 00 00 00 00 00 00 r1 = r10
+    537159120:  07 01 00 00 c0 f0 ff ff r1 += -0xf40
+    537159121:  bf a2 00 00 00 00 00 00 r2 = r10
+    537159122:  07 02 00 00 f0 f0 ff ff r2 += -0xf10
+    537159123:  bf 83 00 00 00 00 00 00 r3 = r8
+    537159124:  b7 04 00 00 04 00 00 00 r4 = 0x4
+    537159125:  85 10 00 00 78 2c 00 00 call 0x2c78
+
+--------------------------------------------------------------------------------------------
+CALLER 30/38 | PC 537159612
+CALL: 537159612:        85 10 00 00 91 2a 00 00 call 0x2a91
+LAST EXIT / FUNCTION RESET: 537159466
+INSTRUCTION POINTER r2: r10 - 0xf40
+
+  PROGRAM_ID +0x30 -> r10 - 0xf10
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf08
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf00
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537159602:  85 10 00 00 0e 48 00 00 call 0x480e
+    537159603:  79 75 d8 00 00 00 00 00 r5 = *(u64 *)(r7 + 0xd8)
+    537159604:  79 71 e0 00 00 00 00 00 r1 = *(u64 *)(r7 + 0xe0)
+    537159605:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537159606:  bf a1 00 00 00 00 00 00 r1 = r10
+    537159607:  07 01 00 00 90 f0 ff ff r1 += -0xf70
+    537159608:  bf a2 00 00 00 00 00 00 r2 = r10
+    537159609:  07 02 00 00 c0 f0 ff ff r2 += -0xf40
+    537159610:  79 a3 18 f1 00 00 00 00 r3 = *(u64 *)(r10 - 0xee8)
+    537159611:  b7 04 00 00 03 00 00 00 r4 = 0x3
+    537159612:  85 10 00 00 91 2a 00 00 call 0x2a91
+
+--------------------------------------------------------------------------------------------
+CALLER 31/38 | PC 537159840
+CALL: 537159840:        85 10 00 00 ad 29 00 00 call 0x29ad
+LAST EXIT / FUNCTION RESET: 537159694
+INSTRUCTION POINTER r2: r10 - 0xf40
+
+  PROGRAM_ID +0x30 -> r10 - 0xf10
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf08
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf00
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537159830:  85 10 00 00 2a 47 00 00 call 0x472a
+    537159831:  79 75 d8 00 00 00 00 00 r5 = *(u64 *)(r7 + 0xd8)
+    537159832:  79 71 e0 00 00 00 00 00 r1 = *(u64 *)(r7 + 0xe0)
+    537159833:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537159834:  bf a1 00 00 00 00 00 00 r1 = r10
+    537159835:  07 01 00 00 90 f0 ff ff r1 += -0xf70
+    537159836:  bf a2 00 00 00 00 00 00 r2 = r10
+    537159837:  07 02 00 00 c0 f0 ff ff r2 += -0xf40
+    537159838:  79 a3 18 f1 00 00 00 00 r3 = *(u64 *)(r10 - 0xee8)
+    537159839:  b7 04 00 00 03 00 00 00 r4 = 0x3
+    537159840:  85 10 00 00 ad 29 00 00 call 0x29ad
+
+--------------------------------------------------------------------------------------------
+CALLER 32/38 | PC 537160068
+CALL: 537160068:        85 10 00 00 c9 28 00 00 call 0x28c9
+LAST EXIT / FUNCTION RESET: 537159922
+INSTRUCTION POINTER r2: r10 - 0xf40
+
+  PROGRAM_ID +0x30 -> r10 - 0xf10
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf08
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf00
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xef8
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537160058:  85 10 00 00 46 46 00 00 call 0x4646
+    537160059:  79 75 d8 00 00 00 00 00 r5 = *(u64 *)(r7 + 0xd8)
+    537160060:  79 71 e0 00 00 00 00 00 r1 = *(u64 *)(r7 + 0xe0)
+    537160061:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537160062:  bf a1 00 00 00 00 00 00 r1 = r10
+    537160063:  07 01 00 00 90 f0 ff ff r1 += -0xf70
+    537160064:  bf a2 00 00 00 00 00 00 r2 = r10
+    537160065:  07 02 00 00 c0 f0 ff ff r2 += -0xf40
+    537160066:  79 a3 18 f1 00 00 00 00 r3 = *(u64 *)(r10 - 0xee8)
+    537160067:  b7 04 00 00 03 00 00 00 r4 = 0x3
+    537160068:  85 10 00 00 c9 28 00 00 call 0x28c9
+
+--------------------------------------------------------------------------------------------
+CALLER 33/38 | PC 537160205
+CALL: 537160205:        85 10 00 00 40 28 00 00 call 0x2840
+LAST EXIT / FUNCTION RESET: 537160150
+INSTRUCTION POINTER r2: r10 - 0xec8
+
+  PROGRAM_ID +0x30 -> r10 - 0xe98
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xe90
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xe88
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xe80
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537160195:  b7 03 00 00 30 00 00 00 r3 = 0x30
+    537160196:  85 10 00 00 bc 45 00 00 call 0x45bc
+    537160197:  79 65 68 01 00 00 00 00 r5 = *(u64 *)(r6 + 0x168)
+    537160198:  79 61 70 01 00 00 00 00 r1 = *(u64 *)(r6 + 0x170)
+    537160199:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537160200:  bf a1 00 00 00 00 00 00 r1 = r10
+    537160201:  07 01 00 00 20 f1 ff ff r1 += -0xee0
+    537160202:  bf 72 00 00 00 00 00 00 r2 = r7
+    537160203:  bf 83 00 00 00 00 00 00 r3 = r8
+    537160204:  b7 04 00 00 06 00 00 00 r4 = 0x6
+    537160205:  85 10 00 00 40 28 00 00 call 0x2840
+
+--------------------------------------------------------------------------------------------
+CALLER 34/38 | PC 537167631
+CALL: 537167631:        85 10 00 00 3e 0b 00 00 call 0xb3e
+LAST EXIT / FUNCTION RESET: 537167498
+INSTRUCTION POINTER r2: r10 - 0xf88
+
+  PROGRAM_ID +0x30 -> r10 - 0xf58
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf50
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf48
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf40
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537167621:  85 10 00 00 bb 28 00 00 call 0x28bb
+    537167622:  79 65 a8 00 00 00 00 00 r5 = *(u64 *)(r6 + 0xa8)
+    537167623:  79 61 b0 00 00 00 00 00 r1 = *(u64 *)(r6 + 0xb0)
+    537167624:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537167625:  bf a1 00 00 00 00 00 00 r1 = r10
+    537167626:  07 01 00 00 60 f0 ff ff r1 += -0xfa0
+    537167627:  b7 09 00 00 02 00 00 00 r9 = 0x2
+    537167628:  bf 72 00 00 00 00 00 00 r2 = r7
+    537167629:  bf 83 00 00 00 00 00 00 r3 = r8
+    537167630:  b7 04 00 00 02 00 00 00 r4 = 0x2
+    537167631:  85 10 00 00 3e 0b 00 00 call 0xb3e
+
+--------------------------------------------------------------------------------------------
+CALLER 35/38 | PC 537167771
+CALL: 537167771:        85 10 00 00 b2 0a 00 00 call 0xab2
+LAST EXIT / FUNCTION RESET: 537167745
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537167761:  b7 03 00 00 30 00 00 00 r3 = 0x30
+    537167762:  85 10 00 00 2e 28 00 00 call 0x282e
+    537167763:  79 65 78 00 00 00 00 00 r5 = *(u64 *)(r6 + 0x78)
+    537167764:  79 61 80 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x80)
+    537167765:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537167766:  bf a1 00 00 00 00 00 00 r1 = r10
+    537167767:  07 01 00 00 30 f0 ff ff r1 += -0xfd0
+    537167768:  bf 72 00 00 00 00 00 00 r2 = r7
+    537167769:  bf 83 00 00 00 00 00 00 r3 = r8
+    537167770:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    537167771:  85 10 00 00 b2 0a 00 00 call 0xab2
+
+--------------------------------------------------------------------------------------------
+CALLER 36/38 | PC 537167899
+CALL: 537167899:        85 10 00 00 32 0a 00 00 call 0xa32
+LAST EXIT / FUNCTION RESET: 537167854
+INSTRUCTION POINTER r2: r10 - 0xfb8
+
+  PROGRAM_ID +0x30 -> r10 - 0xf88
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf80
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf78
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf70
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537167889:  b7 03 00 00 30 00 00 00 r3 = 0x30
+    537167890:  85 10 00 00 ae 27 00 00 call 0x27ae
+    537167891:  79 65 78 00 00 00 00 00 r5 = *(u64 *)(r6 + 0x78)
+    537167892:  79 61 80 00 00 00 00 00 r1 = *(u64 *)(r6 + 0x80)
+    537167893:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537167894:  bf a1 00 00 00 00 00 00 r1 = r10
+    537167895:  07 01 00 00 30 f0 ff ff r1 += -0xfd0
+    537167896:  bf 72 00 00 00 00 00 00 r2 = r7
+    537167897:  bf 83 00 00 00 00 00 00 r3 = r8
+    537167898:  b7 04 00 00 01 00 00 00 r4 = 0x1
+    537167899:  85 10 00 00 32 0a 00 00 call 0xa32
+
+--------------------------------------------------------------------------------------------
+CALLER 37/38 | PC 537168035
+CALL: 537168035:        85 10 00 00 aa 09 00 00 call 0x9aa
+LAST EXIT / FUNCTION RESET: 537167982
+INSTRUCTION POINTER r2: r10 - 0xf88
+
+  PROGRAM_ID +0x30 -> r10 - 0xf58
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x38 -> r10 - 0xf50
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x40 -> r10 - 0xf48
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  PROGRAM_ID +0x48 -> r10 - 0xf40
+    NO DIRECT STACK STORE FOUND IN WINDOW
+
+  FINAL 10 INSTRUCTIONS BEFORE CALL:
+    537168025:  85 10 00 00 27 27 00 00 call 0x2727
+    537168026:  79 65 a8 00 00 00 00 00 r5 = *(u64 *)(r6 + 0xa8)
+    537168027:  79 61 b0 00 00 00 00 00 r1 = *(u64 *)(r6 + 0xb0)
+    537168028:  7b 1a 00 00 00 00 00 00 *(u64 *)(r10 + 0x0) = r1
+    537168029:  bf a1 00 00 00 00 00 00 r1 = r10
+    537168030:  07 01 00 00 60 f0 ff ff r1 += -0xfa0
+    537168031:  b7 09 00 00 02 00 00 00 r9 = 0x2
+    537168032:  bf 72 00 00 00 00 00 00 r2 = r7
+    537168033:  bf 83 00 00 00 00 00 00 r3 = r8
+    537168034:  b7 04 00 00 02 00 00 00 r4 = 0x2
+    537168035:  85 10 00 00 aa 09 00 00 call 0x9aa
+
+--------------------------------------------------------------------------------------------
+CALLER 38/38 | PC 537170615
+CALL: 537170615:        85 10 00 00 96 ff ff ff call -0x6a
+LAST EXIT / FUNCTION RESET: 537170612
+INSTRUCTION POINTER r2: NOT RESOLVED
+Requires tracing the caller's input registers or non-stack object.
+
+============================================================================================
+ROUND20Y2_COMPLETE
+============================================================================================
+audit@DESKTOP-8FCBQ3R:~/DAWN_BLACKBOX_20261222/session_171827/04_CHAIN/round9_smart_account_trace$
